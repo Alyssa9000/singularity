@@ -1,0 +1,1191 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔法果园大冒险 · 认识数字 1-10</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #87dcff;
+      font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Rounded Mplus 1c", system-ui, sans-serif;
+    }
+
+    /* Full-Bleed 16:9 Storybook World */
+    .world {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: linear-gradient(180deg, #64cbff 0%, #9ee7ff 46%, #dcf9c6 72%, #8ed957 100%);
+      container-type: inline-size;
+    }
+
+    /* Animated Sun & Rotating Rays */
+    .sun-wrap {
+      position: absolute;
+      top: 4%;
+      right: 7%;
+      width: 11cqw;
+      aspect-ratio: 1;
+      pointer-events: none;
+    }
+    .sun-rays {
+      position: absolute;
+      inset: -26%;
+      border-radius: 50%;
+      background: repeating-conic-gradient(
+        from 0deg,
+        rgba(255, 241, 150, 0.34) 0deg 14deg,
+        transparent 14deg 30deg
+      );
+      animation: spinSlow 28s linear infinite;
+    }
+    .sun-core {
+      position: absolute;
+      inset: 14%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff9c4 0%, #ffd54f 58%, #ffb300 100%);
+      box-shadow: 0 0 3.2cqw rgba(255, 213, 79, 0.85);
+    }
+    @keyframes spinSlow { to { transform: rotate(360deg); } }
+
+    /* Drifting Clouds */
+    .cloud {
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      border-radius: 999px;
+      pointer-events: none;
+      filter: drop-shadow(0 0.4cqw 0.8cqw rgba(61, 145, 194, 0.14));
+    }
+    .cloud::before, .cloud::after {
+      content: "";
+      position: absolute;
+      background: inherit;
+      border-radius: 50%;
+    }
+    .cloud--1 {
+      top: 9%; left: -12%;
+      width: 12cqw; height: 3.6cqw;
+      animation: drift 34s linear infinite;
+    }
+    .cloud--1::before { width: 5.2cqw; height: 5.2cqw; top: -2.4cqw; left: 2cqw; }
+    .cloud--1::after { width: 4cqw; height: 4cqw; top: -1.6cqw; right: 2cqw; }
+
+    .cloud--2 {
+      top: 17%; left: -16%;
+      width: 9.5cqw; height: 2.8cqw;
+      opacity: 0.82;
+      animation: drift 44s linear -18s infinite;
+    }
+    .cloud--2::before { width: 4.2cqw; height: 4.2cqw; top: -1.8cqw; left: 1.5cqw; }
+    .cloud--2::after { width: 3.2cqw; height: 3.2cqw; top: -1.2cqw; right: 1.5cqw; }
+    @keyframes drift {
+      from { transform: translateX(0); }
+      to { transform: translateX(128cqw); }
+    }
+
+    /* Rolling Hills */
+    .hill {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+    .hill--back {
+      bottom: -28%; left: -14%; width: 72%; height: 64%;
+      background: linear-gradient(180deg, #98e164 0%, #68be3b 100%);
+    }
+    .hill--right {
+      bottom: -30%; right: -14%; width: 68%; height: 62%;
+      background: linear-gradient(180deg, #86d652 0%, #58ae30 100%);
+    }
+    .hill--front {
+      bottom: -38%; left: 10%; width: 84%; height: 58%;
+      background: linear-gradient(180deg, #74c943 0%, #4b9c28 100%);
+    }
+
+    /* Confetti Canvas */
+    #fxCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 40;
+    }
+
+    /* Top Game HUD */
+    .hud-top {
+      position: absolute;
+      top: 3%;
+      left: 2.6%;
+      right: 2.6%;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.2cqw;
+    }
+
+    .brand-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.7cqw;
+      padding: 0.7cqw 1.5cqw;
+      border-radius: 999px;
+      background: rgba(255, 252, 238, 0.94);
+      border: 0.24cqw solid #d98a2b;
+      box-shadow: 0 0.4cqw 0 #b86c16, 0 0.7cqw 1.6cqw rgba(41, 90, 22, 0.22);
+      color: #4d2608;
+      font-size: 1.85cqw;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .mode-switch {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.35cqw;
+      border-radius: 999px;
+      background: rgba(28, 74, 34, 0.82);
+      border: 0.2cqw solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 0.5cqw 1.4cqw rgba(19, 54, 24, 0.26);
+      gap: 0.35cqw;
+    }
+
+    .mode-btn {
+      padding: 0.55cqw 1.35cqw;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: rgba(255, 255, 255, 0.85);
+      font-family: inherit;
+      font-size: 1.4cqw;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.22s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .mode-btn.is-active {
+      background: linear-gradient(180deg, #ffe359 0%, #ffb703 100%);
+      color: #472100;
+      box-shadow: 0 0.25cqw 0 #c97d00;
+      transform: translateY(-0.08cqw);
+    }
+
+    .hud-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.8cqw;
+    }
+
+    .stat-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55cqw;
+      padding: 0.6cqw 1.25cqw;
+      border-radius: 999px;
+      background: rgba(255, 252, 238, 0.94);
+      border: 0.22cqw solid #3fa34d;
+      box-shadow: 0 0.32cqw 0 #267832;
+      color: #174c20;
+      font-size: 1.45cqw;
+      font-weight: 800;
+    }
+
+    .icon-btn {
+      width: 3.6cqw;
+      height: 3.6cqw;
+      border-radius: 50%;
+      border: 0.22cqw solid #d98a2b;
+      background: #fff9e6;
+      box-shadow: 0 0.32cqw 0 #b86c16;
+      color: #5c2e06;
+      font-size: 1.65cqw;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      transition: transform 0.16s ease;
+    }
+    .icon-btn:active { transform: translateY(0.22cqw); box-shadow: 0 0.1cqw 0 #b86c16; }
+
+    /* ============================================================
+       MAIN PLAY AREA (Shared Mascot + Mode-Specific Stages)
+       ============================================================ */
+    .stage-body {
+      position: absolute;
+      inset: 14% 2.6% 3%;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 23% 1fr;
+      gap: 2cqw;
+      align-items: stretch;
+    }
+
+    /* Left Mascot Coach Card ("小奇") */
+    .mascot-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      padding-bottom: 1.5cqw;
+      position: relative;
+    }
+
+    .speech-bubble {
+      position: relative;
+      width: 100%;
+      padding: 1.2cqw 1.3cqw;
+      border-radius: 1.8cqw;
+      background: #fffef7;
+      border: 0.24cqw solid #e09f3e;
+      box-shadow: 0 0.5cqw 1.4cqw rgba(41, 86, 20, 0.2);
+      color: #3f220d;
+      font-size: 1.45cqw;
+      font-weight: 700;
+      line-height: 1.45;
+      text-align: center;
+      margin-bottom: 1.6cqw;
+      animation: bubblePop 0.38s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: -0.95cqw;
+      width: 1.5cqw;
+      height: 1.5cqw;
+      background: #fffef7;
+      border-right: 0.24cqw solid #e09f3e;
+      border-bottom: 0.24cqw solid #e09f3e;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .speech-bubble strong {
+      color: #d9381e;
+      font-size: 1.85cqw;
+      margin: 0 0.2cqw;
+    }
+    @keyframes bubblePop {
+      0% { transform: scale(0.84); opacity: 0.4; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    .mascot-svg {
+      width: 15.5cqw;
+      height: auto;
+      filter: drop-shadow(0 0.8cqw 1.2cqw rgba(27, 72, 18, 0.3));
+      animation: mascotFloat 3s ease-in-out infinite;
+      cursor: pointer;
+    }
+    .mascot-svg.is-cheer {
+      animation: mascotJump 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) 2;
+    }
+    @keyframes mascotFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-0.6cqw); }
+    }
+    @keyframes mascotJump {
+      0%, 100% { transform: translateY(0) scale(1); }
+      45% { transform: translateY(-2.4cqw) scale(1.06, 0.96); }
+    }
+
+    /* Right Play Stage Container */
+    .play-panel {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.4cqw;
+    }
+
+    .mode-view {
+      display: none;
+      flex: 1;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.3cqw;
+    }
+    .mode-view.is-active { display: flex; }
+
+    /* ============================================================
+       MODE 1: 自由采摘探索 (1-10 Counting Meadow)
+       ============================================================ */
+    .meadow-board {
+      position: relative;
+      flex: 1;
+      border-radius: 2.4cqw;
+      background: linear-gradient(180deg, rgba(255, 253, 242, 0.95) 0%, rgba(255, 246, 217, 0.95) 100%);
+      border: 0.32cqw solid #d98a2b;
+      box-shadow: 0 0.7cqw 0 #b56812, 0 1.4cqw 2.8cqw rgba(30, 74, 18, 0.24);
+      padding: 1.6cqw 2.2cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .meadow-hint {
+      font-size: 1.75cqw;
+      font-weight: 800;
+      color: #6b3f16;
+      margin-bottom: 1.2cqw;
+    }
+
+    .apple-slots {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 1.4cqw 2.2cqw;
+      align-items: center;
+      justify-items: center;
+      min-height: 18cqw;
+      width: 100%;
+      max-width: 56cqw;
+    }
+
+    .apple-item {
+      position: relative;
+      width: 7.4cqw;
+      height: 7.4cqw;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      animation: appleDrop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .apple-item:hover { transform: scale(1.14) rotate(-4deg); }
+    .apple-item.is-boing { animation: appleBoing 0.4s cubic-bezier(0.34, 1.56, 0.64, 1); }
+
+    @keyframes appleDrop {
+      0% { transform: translateY(-7cqw) scale(0.4) rotate(-14deg); opacity: 0; }
+      70% { transform: translateY(0.5cqw) scale(1.08, 0.92) rotate(3deg); opacity: 1; }
+      100% { transform: translateY(0) scale(1) rotate(0); opacity: 1; }
+    }
+    @keyframes appleBoing {
+      0% { transform: scale(1); }
+      35% { transform: scale(1.24, 0.84); }
+      65% { transform: scale(0.92, 1.12); }
+      100% { transform: scale(1); }
+    }
+
+    .apple-badge {
+      position: absolute;
+      top: -0.4cqw;
+      right: -0.4cqw;
+      width: 2.3cqw;
+      height: 2.3cqw;
+      border-radius: 50%;
+      background: linear-gradient(180deg, #ffea75 0%, #ffb703 100%);
+      border: 0.2cqw solid #7a3e00;
+      color: #4d2200;
+      font-size: 1.25cqw;
+      font-weight: 900;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0.2cqw 0 rgba(122, 62, 0, 0.35);
+    }
+
+    .big-numeral-pop {
+      position: absolute;
+      right: 2.4cqw;
+      top: 1.6cqw;
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.5cqw;
+      padding: 0.5cqw 1.6cqw;
+      border-radius: 1.5cqw;
+      background: linear-gradient(180deg, #fff199 0%, #ffc72c 100%);
+      border: 0.26cqw solid #b55b00;
+      box-shadow: 0 0.38cqw 0 #9e4f00;
+      color: #7c2400;
+      font-size: 4.2cqw;
+      font-weight: 900;
+      line-height: 1;
+      opacity: 0;
+      transform: scale(0.5);
+      transition: all 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .big-numeral-pop.is-show { opacity: 1; transform: scale(1); }
+    .big-numeral-pop small { font-size: 1.45cqw; font-weight: 800; color: #8c3d00; }
+
+    /* Bottom 1-10 Tactile Number Keys */
+    .number-dock {
+      display: grid;
+      grid-template-columns: repeat(10, minmax(0, 1fr));
+      gap: 0.75cqw;
+      padding: 1cqw 1.2cqw;
+      border-radius: 2cqw;
+      background: rgba(255, 250, 232, 0.94);
+      border: 0.26cqw solid #d98a2b;
+      box-shadow: 0 0.5cqw 0 #b56812;
+    }
+
+    .num-key {
+      position: relative;
+      height: 6.4cqw;
+      border-radius: 1.3cqw;
+      border: 0.22cqw solid #d89b48;
+      background: linear-gradient(180deg, #ffffff 0%, #fff2cc 100%);
+      box-shadow: 0 0.38cqw 0 #c9862c;
+      color: #4f2506;
+      font-family: inherit;
+      font-size: 2.35cqw;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.14s ease, box-shadow 0.14s ease, background 0.2s ease;
+    }
+    .num-key:hover { transform: translateY(-0.3cqw); }
+    .num-key:active { transform: translateY(0.2cqw); box-shadow: 0 0.12cqw 0 #c9862c; }
+
+    .num-key.is-counting {
+      background: linear-gradient(180deg, #ff7657 0%, #e63926 100%);
+      border-color: #9e1c0e;
+      box-shadow: 0 0.38cqw 0 #8a160a;
+      color: #ffffff;
+      transform: translateY(-0.35cqw) scale(1.05);
+    }
+
+    .num-key.is-done {
+      background: linear-gradient(180deg, #ffe766 0%, #ffbe1a 100%);
+      border-color: #c27800;
+      box-shadow: 0 0.38cqw 0 #a36200;
+      color: #542600;
+    }
+
+    .num-key-star {
+      position: absolute;
+      top: -0.55cqw;
+      right: -0.45cqw;
+      font-size: 1.45cqw;
+      opacity: 0;
+      transform: scale(0);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .num-key.is-done .num-key-star { opacity: 1; transform: scale(1); }
+
+    /* ============================================================
+       MODE 2: 趣味摘果挑战 (Interactive Tree-Plucking Challenge!)
+       ============================================================ */
+    .challenge-stage {
+      position: relative;
+      flex: 1;
+      border-radius: 2.4cqw;
+      background: linear-gradient(180deg, rgba(255, 253, 242, 0.35) 0%, rgba(164, 232, 114, 0.45) 100%);
+      border: 0.3cqw solid rgba(255, 255, 255, 0.65);
+      box-shadow: inset 0 0 2.4cqw rgba(255, 255, 255, 0.45), 0 1cqw 2.4cqw rgba(28, 74, 20, 0.18);
+      display: grid;
+      grid-template-columns: 56% 44%;
+      align-items: center;
+      padding: 1.4cqw 2cqw;
+      overflow: hidden;
+    }
+
+    /* Magic Apple Tree Canopy */
+    .tree-zone {
+      position: relative;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .tree-svg {
+      width: 96%;
+      height: 98%;
+      overflow: visible;
+      filter: drop-shadow(0 0.9cqw 1.4cqw rgba(26, 76, 18, 0.25));
+    }
+
+    .tree-apple {
+      cursor: pointer;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
+    }
+    .tree-apple:hover { transform: scale(1.18) rotate(-6deg); }
+    .tree-apple.is-picked { opacity: 0; pointer-events: none; transform: scale(0.2) translateY(20px); }
+
+    /* Right Basket + Submit Controls */
+    .basket-zone {
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0.6cqw 0.8cqw;
+    }
+
+    .mission-banner {
+      width: 100%;
+      padding: 1cqw 1.4cqw;
+      border-radius: 1.5cqw;
+      background: rgba(255, 252, 236, 0.96);
+      border: 0.24cqw solid #e09f3e;
+      box-shadow: 0 0.4cqw 0 #c27d1c;
+      text-align: center;
+      color: #4f2506;
+      font-size: 1.55cqw;
+      font-weight: 800;
+    }
+    .mission-banner strong {
+      display: inline-block;
+      margin: 0 0.35cqw;
+      padding: 0.1cqw 0.7cqw;
+      border-radius: 0.7cqw;
+      background: #ff5a36;
+      color: #fff;
+      font-size: 2.1cqw;
+    }
+
+    .basket-box {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      margin: 1cqw 0;
+      border-radius: 1.8cqw;
+      background: rgba(255, 250, 229, 0.88);
+      border: 0.24cqw dashed #c7822e;
+      padding: 1.1cqw;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .basket-apples {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 0.6cqw;
+      flex: 1;
+      width: 100%;
+    }
+
+    .basket-apple {
+      width: 4.8cqw;
+      height: 4.8cqw;
+      cursor: pointer;
+      animation: appleDrop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      transition: transform 0.15s ease;
+    }
+    .basket-apple:hover { transform: scale(1.15) rotate(8deg); }
+
+    .basket-count {
+      font-size: 1.35cqw;
+      font-weight: 800;
+      color: #7c4412;
+      background: rgba(255, 224, 130, 0.6);
+      padding: 0.3cqw 1.1cqw;
+      border-radius: 999px;
+    }
+
+    .challenge-actions {
+      width: 100%;
+      display: flex;
+      gap: 0.9cqw;
+    }
+
+    .game-btn {
+      flex: 1;
+      padding: 0.95cqw 1.2cqw;
+      border-radius: 1.3cqw;
+      border: 0.24cqw solid #1d7a32;
+      background: linear-gradient(180deg, #52e368 0%, #24b33e 100%);
+      box-shadow: 0 0.42cqw 0 #167a28;
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 1.55cqw;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s ease, box-shadow 0.14s ease;
+    }
+    .game-btn:hover { filter: brightness(1.05); }
+    .game-btn:active { transform: translateY(0.24cqw); box-shadow: 0 0.15cqw 0 #167a28; }
+
+    .game-btn--secondary {
+      flex: 0.52;
+      background: linear-gradient(180deg, #fff8e1 0%, #ffe299 100%);
+      border-color: #cc8418;
+      box-shadow: 0 0.42cqw 0 #ad6c0c;
+      color: #633400;
+    }
+
+    .shake-warn {
+      animation: wiggle 0.4s ease;
+    }
+    @keyframes wiggle {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-0.8cqw); }
+      50% { transform: translateX(0.8cqw); }
+      75% { transform: translateX(-0.5cqw); }
+    }
+  </style>
+</head>
+<body>
+  <div class="world" id="world">
+    <!-- Ambient Sky & Hills -->
+    <div class="sun-wrap"><div class="sun-rays"></div><div class="sun-core"></div></div>
+    <div class="cloud cloud--1"></div>
+    <div class="cloud cloud--2"></div>
+    <div class="hill hill--back"></div>
+    <div class="hill hill--right"></div>
+    <div class="hill hill--front"></div>
+
+    <!-- 60fps Confetti & Sparkle Layer -->
+    <canvas id="fxCanvas"></canvas>
+
+    <!-- Top Game HUD -->
+    <header class="hud-top">
+      <div class="brand-pill">🍎 魔法果园 · 认数字 1–10</div>
+
+      <div class="mode-switch" role="tablist" aria-label="切换玩法模式">
+        <button class="mode-btn is-active" id="btnModeExplore" type="button" role="tab" aria-selected="true">✨ 自由数数</button>
+        <button class="mode-btn" id="btnModeChallenge" type="button" role="tab" aria-selected="false">🎯 摘果大挑战</button>
+      </div>
+
+      <div class="hud-right">
+        <div class="stat-pill" id="hudStat">⭐ 已点亮 0 / 10</div>
+        <button class="icon-btn" id="btnSound" type="button" title="开关音效" aria-label="开关游戏音效">🔊</button>
+        <button class="icon-btn" id="btnReset" type="button" title="重新开始" aria-label="重新开始游戏">↺</button>
+      </div>
+    </header>
+
+    <!-- Main Play Area -->
+    <main class="stage-body">
+      <!-- Left Mascot Coach ("小奇") -->
+      <aside class="mascot-col">
+        <div class="speech-bubble" id="speechBubble">
+          点一点下面的数字卡，看看草地上会蹦出几个红苹果吧！
+        </div>
+        <!-- Cute Illustrated Owl Mascot SVG -->
+        <svg class="mascot-svg" id="mascotSvg" viewBox="0 0 200 210" fill="none" xmlns="http://www.w3.org/2000/svg" title="点我打招呼">
+          <ellipse cx="100" cy="196" rx="56" ry="10" fill="rgba(26,82,20,0.28)" />
+          <!-- Body -->
+          <ellipse cx="100" cy="126" rx="64" ry="68" fill="#2CB67D" stroke="#145A3D" stroke-width="5" />
+          <ellipse cx="100" cy="144" rx="44" ry="44" fill="#FFF8DC" />
+          <!-- Ear Tufts -->
+          <path d="M48 76 L34 38 L74 58 Z" fill="#2CB67D" stroke="#145A3D" stroke-width="5" stroke-linejoin="round" />
+          <path d="M152 76 L166 38 L126 58 Z" fill="#2CB67D" stroke="#145A3D" stroke-width="5" stroke-linejoin="round" />
+          <!-- Wings -->
+          <ellipse cx="38" cy="134" rx="18" ry="30" transform="rotate(18 38 134)" fill="#229666" stroke="#145A3D" stroke-width="4.5" />
+          <ellipse cx="162" cy="134" rx="18" ry="30" transform="rotate(-18 162 134)" fill="#229666" stroke="#145A3D" stroke-width="4.5" />
+          <!-- Eyes -->
+          <circle cx="74" cy="96" r="24" fill="#FFFFFF" stroke="#145A3D" stroke-width="4.5" />
+          <circle cx="126" cy="96" r="24" fill="#FFFFFF" stroke="#145A3D" stroke-width="4.5" />
+          <circle cx="78" cy="96" r="11" fill="#1D2B22" />
+          <circle cx="122" cy="96" r="11" fill="#1D2B22" />
+          <circle cx="82" cy="91" r="4" fill="#FFFFFF" />
+          <circle cx="126" cy="91" r="4" fill="#FFFFFF" />
+          <!-- Rosy Cheeks -->
+          <ellipse cx="52" cy="116" rx="9" ry="5" fill="#FF8FA3" opacity="0.7" />
+          <ellipse cx="148" cy="116" rx="9" ry="5" fill="#FF8FA3" opacity="0.7" />
+          <!-- Beak -->
+          <path d="M90 109 L110 109 L100 126 Z" fill="#FFB703" stroke="#9C5700" stroke-width="3.5" stroke-linejoin="round" />
+          <!-- Belly Feathers -->
+          <path d="M84 146 Q92 154 100 146 Q108 154 116 146" stroke="#D4B872" stroke-width="3.5" stroke-linecap="round" />
+          <path d="M76 164 Q88 172 100 164 Q112 172 124 164" stroke="#D4B872" stroke-width="3.5" stroke-linecap="round" />
+          <!-- Feet -->
+          <ellipse cx="78" cy="190" rx="14" ry="7" fill="#FFB703" stroke="#9C5700" stroke-width="3.5" />
+          <ellipse cx="122" cy="190" rx="14" ry="7" fill="#FFB703" stroke="#9C5700" stroke-width="3.5" />
+        </svg>
+      </aside>
+
+      <!-- Right Interactive Play Panel -->
+      <section class="play-panel">
+        <!-- MODE 1: Free Counting Exploration (1-10) -->
+        <div class="mode-view is-active" id="viewExplore">
+          <div class="meadow-board" id="meadowBoard">
+            <div class="big-numeral-pop" id="bigNumPop">
+              <span id="bigNumVal">5</span>
+              <small>个苹果</small>
+            </div>
+            <div class="meadow-hint" id="meadowHint">👇 点击下方任意数字卡，一起数苹果！</div>
+            <div class="apple-slots" id="appleSlots"></div>
+          </div>
+
+          <div class="number-dock" id="numberDock" role="group" aria-label="数字卡 1 到 10"></div>
+        </div>
+
+        <!-- MODE 2: Interactive Tree-Plucking Challenge -->
+        <div class="mode-view" id="viewChallenge">
+          <div class="challenge-stage">
+            <!-- Left: Interactive Magic Apple Tree -->
+            <div class="tree-zone">
+              <svg class="tree-svg" id="treeSvg" viewBox="0 0 360 320" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Trunk -->
+                <path d="M158 310 C162 250, 160 210, 152 176 L206 176 C198 210, 198 250, 206 310 Z" fill="#9C5A2C" stroke="#5A3012" stroke-width="5" stroke-linejoin="round" />
+                <path d="M178 216 Q168 190 144 176" stroke="#7A421C" stroke-width="6" stroke-linecap="round" />
+                <path d="M188 210 Q198 188 218 176" stroke="#7A421C" stroke-width="6" stroke-linecap="round" />
+                <!-- Lush Canopy -->
+                <circle cx="110" cy="136" r="68" fill="#34A853" stroke="#1B6630" stroke-width="5" />
+                <circle cx="248" cy="136" r="66" fill="#34A853" stroke="#1B6630" stroke-width="5" />
+                <circle cx="180" cy="86" r="76" fill="#46C263" stroke="#1B6630" stroke-width="5" />
+                <circle cx="144" cy="146" r="62" fill="#46C263" />
+                <circle cx="216" cy="146" r="62" fill="#46C263" />
+                <circle cx="180" cy="112" r="64" fill="#57D172" />
+                <!-- 10 Clickable Hanging Apples (Populated via JS) -->
+                <g id="treeApplesLayer"></g>
+              </svg>
+            </div>
+
+            <!-- Right: Mission + Basket + Submit -->
+            <div class="basket-zone">
+              <div class="mission-banner" id="missionBanner">
+                请从树上摘下 <strong id="targetNum">5</strong> 个红苹果！
+              </div>
+
+              <div class="basket-box" id="basketBox">
+                <div class="basket-apples" id="basketApples"></div>
+                <div class="basket-count" id="basketCount">果篮里已有：0 个（点苹果可放回树上）</div>
+              </div>
+
+              <div class="challenge-actions">
+                <button class="game-btn game-btn--secondary" id="btnClearBasket" type="button">清空重摘</button>
+                <button class="game-btn" id="btnSubmitBasket" type="button">送给小奇 ✓</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    (function () {
+      /* ==========================================================
+         1. Web Audio Synthesizer (Soft Marimba & Celebration SFX)
+         ========================================================== */
+      let audioCtx = null;
+      let soundOn = true;
+      const SCALE = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0, 987.77, 1046.5, 1174.66, 1318.51];
+
+      function ensureAudio() {
+        if (!soundOn) return null;
+        if (!audioCtx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) audioCtx = new AC();
+        }
+        if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+        return audioCtx;
+      }
+
+      function playTone(freq, dur = 0.18, type = 'sine', vol = 0.14) {
+        const ctx = ensureAudio();
+        if (!ctx) return;
+        const now = ctx.currentTime;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(vol, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + dur + 0.02);
+      }
+
+      function playPop(stepIndex) {
+        const freq = SCALE[stepIndex % SCALE.length];
+        playTone(freq, 0.2, 'triangle', 0.16);
+      }
+
+      function playSuccessChord() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          setTimeout(() => playTone(f, 0.34, 'triangle', 0.15), i * 85);
+        });
+      }
+
+      function playGentleNudge() {
+        playTone(310, 0.14, 'sine', 0.11);
+        setTimeout(() => playTone(260, 0.18, 'sine', 0.11), 120);
+      }
+
+      /* ==========================================================
+         2. 60fps Canvas Confetti & Sparkle Engine
+         ========================================================== */
+      const canvas = document.getElementById('fxCanvas');
+      const ctx2d = canvas.getContext('2d');
+      let particles = [];
+      let fxRunning = false;
+
+      function resizeCanvas() {
+        canvas.width = canvas.clientWidth * (window.devicePixelRatio || 1);
+        canvas.height = canvas.clientHeight * (window.devicePixelRatio || 1);
+      }
+      window.addEventListener('resize', resizeCanvas);
+      resizeCanvas();
+
+      const COLORS = ['#FF595E', '#FFCA3A', '#8AC926', '#1982C4', '#FF924C', '#ACFE65', '#FFFFFF'];
+
+      function spawnBurst(normX, normY, count = 28) {
+        const w = canvas.width;
+        const h = canvas.height;
+        const cx = normX * w;
+        const cy = normY * h;
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (2.5 + Math.random() * 6.5) * (window.devicePixelRatio || 1);
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd - 3.2 * (window.devicePixelRatio || 1),
+            size: (5 + Math.random() * 6) * (window.devicePixelRatio || 1),
+            color: COLORS[i % COLORS.length],
+            rot: Math.random() * Math.PI,
+            vrot: (Math.random() - 0.5) * 0.25,
+            life: 1
+          });
+        }
+        if (!fxRunning) {
+          fxRunning = true;
+          requestAnimationFrame(tickFx);
+        }
+      }
+
+      function tickFx() {
+        ctx2d.clearRect(0, 0, canvas.width, canvas.height);
+        const g = 0.22 * (window.devicePixelRatio || 1);
+        particles = particles.filter((p) => p.life > 0.02);
+        particles.forEach((p) => {
+          p.x += p.vx;
+          p.y += p.vy;
+          p.vy += g;
+          p.rot += p.vrot;
+          p.life -= 0.017;
+          ctx2d.save();
+          ctx2d.globalAlpha = Math.max(0, p.life);
+          ctx2d.translate(p.x, p.y);
+          ctx2d.rotate(p.rot);
+          ctx2d.fillStyle = p.color;
+          ctx2d.fillRect(-p.size / 2, -p.size / 3, p.size, p.size * 0.66);
+          ctx2d.restore();
+        });
+        if (particles.length > 0) {
+          requestAnimationFrame(tickFx);
+        } else {
+          fxRunning = false;
+        }
+      }
+
+      /* Shared Shiny Apple SVG Markup */
+      function appleSVG(sizeClass = '') {
+        return `
+          <svg viewBox="0 0 64 64" width="100%" height="100%" class="${sizeClass}" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <radialGradient id="ag" cx="35%" cy="30%" r="65%">
+                <stop offset="0%" stop-color="#FF8A7A" />
+                <stop offset="45%" stop-color="#E63322" />
+                <stop offset="100%" stop-color="#9E160B" />
+              </radialGradient>
+            </defs>
+            <path d="M32 16 C32 9, 36 6, 40 5" stroke="#6B3A18" stroke-width="3.6" stroke-linecap="round" fill="none" />
+            <path d="M34 14 C42 7, 50 10, 48 18 C43 21, 36 19, 34 14 Z" fill="#52C41A" stroke="#237804" stroke-width="2" />
+            <path d="M32 17 C21 12, 9 20, 11 36 C13 51, 23 59, 32 56 C41 59, 51 51, 53 36 C55 20, 43 12, 32 17 Z" fill="url(#ag)" stroke="#7A1308" stroke-width="2.6" />
+            <ellipse cx="22" cy="28" rx="4.5" ry="7.5" transform="rotate(-22 22 28)" fill="rgba(255,255,255,0.45)" />
+          </svg>
+        `;
+      }
+
+      /* ==========================================================
+         3. Shared UI Helpers
+         ========================================================== */
+      const speechBubble = document.getElementById('speechBubble');
+      const mascotSvg = document.getElementById('mascotSvg');
+      const hudStat = document.getElementById('hudStat');
+      const btnModeExplore = document.getElementById('btnModeExplore');
+      const btnModeChallenge = document.getElementById('btnModeChallenge');
+      const viewExplore = document.getElementById('viewExplore');
+      const viewChallenge = document.getElementById('viewChallenge');
+      const btnSound = document.getElementById('btnSound');
+      const btnReset = document.getElementById('btnReset');
+
+      let currentMode = 'explore';
+
+      function say(html, cheer = false) {
+        speechBubble.innerHTML = html;
+        speechBubble.style.animation = 'none';
+        void speechBubble.offsetWidth;
+        speechBubble.style.animation = 'bubblePop 0.36s cubic-bezier(0.34, 1.56, 0.64, 1)';
+        if (cheer) {
+          mascotSvg.classList.remove('is-cheer');
+          void mascotSvg.offsetWidth;
+          mascotSvg.classList.add('is-cheer');
+        }
+      }
+
+      mascotSvg.addEventListener('click', () => {
+        playPop(4);
+        spawnBurst(0.14, 0.62, 16);
+        say('嗨！我是<strong>小奇</strong>，点数字卡或去「摘果大挑战」一起玩吧！', true);
+      });
+
+      btnSound.addEventListener('click', () => {
+        soundOn = !soundOn;
+        btnSound.textContent = soundOn ? '🔊' : '🔇';
+        if (soundOn) playPop(2);
+      });
+
+      /* ==========================================================
+         4. MODE 1 · Free Counting Exploration (1-10)
+         ========================================================== */
+      const numberDock = document.getElementById('numberDock');
+      const appleSlots = document.getElementById('appleSlots');
+      const meadowHint = document.getElementById('meadowHint');
+      const bigNumPop = document.getElementById('bigNumPop');
+      const bigNumVal = document.getElementById('bigNumVal');
+
+      const recognized = new Set();
+      let exploreTimers = [];
+
+      function clearExploreTimers() {
+        exploreTimers.forEach(clearTimeout);
+        exploreTimers = [];
+      }
+
+      function buildNumberDock() {
+        numberDock.innerHTML = '';
+        for (let n = 1; n <= 10; n++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'num-key';
+          btn.dataset.num = String(n);
+          btn.innerHTML = `<span>${n}</span><span class="num-key-star">⭐</span>`;
+          btn.addEventListener('click', () => triggerCount(n));
+          numberDock.appendChild(btn);
+        }
+      }
+
+      function syncExploreHud() {
+        hudStat.textContent = `⭐ 已点亮 ${recognized.size} / 10`;
+      }
+
+      function triggerCount(n) {
+        clearExploreTimers();
+        appleSlots.innerHTML = '';
+        bigNumPop.classList.remove('is-show');
+        meadowHint.textContent = `正在数数字 ${n} —— 跟着苹果一起点数吧！`;
+
+        const keys = Array.from(numberDock.querySelectorAll('.num-key'));
+        keys.forEach((k) => k.classList.toggle('is-counting', Number(k.dataset.num) === n));
+        say(`来啦！我们一起数出 <strong>${n}</strong> 个红苹果！`);
+
+        for (let i = 1; i <= n; i++) {
+          const id = setTimeout(() => {
+            const item = document.createElement('div');
+            item.className = 'apple-item';
+            item.innerHTML = `${appleSVG()}<span class="apple-badge">${i}</span>`;
+            item.addEventListener('click', () => {
+              item.classList.remove('is-boing');
+              void item.offsetWidth;
+              item.classList.add('is-boing');
+              playPop(i - 1);
+              spawnBurst(0.58, 0.48, 10);
+            });
+            appleSlots.appendChild(item);
+            playPop(i - 1);
+
+            if (i === n) {
+              const finId = setTimeout(() => {
+                bigNumVal.textContent = String(n);
+                bigNumPop.classList.add('is-show');
+                recognized.add(n);
+                keys.forEach((k) => {
+                  const kn = Number(k.dataset.num);
+                  k.classList.remove('is-counting');
+                  if (recognized.has(kn)) k.classList.add('is-done');
+                });
+                syncExploreHud();
+                spawnBurst(0.62, 0.42, 32);
+
+                if (recognized.size === 10) {
+                  playSuccessChord();
+                  spawnBurst(0.35, 0.35, 40);
+                  spawnBurst(0.75, 0.35, 40);
+                  meadowHint.textContent = '🎉 1 到 10 全部点亮！快去「摘果大挑战」试试身手吧！';
+                  say('太棒啦！<strong>1 到 10</strong> 全都认识了！点击上方去玩摘果挑战吧！', true);
+                } else {
+                  playTone(1046.5, 0.28, 'triangle', 0.14);
+                  meadowHint.textContent = `✨ 哇！一共是 ${n} 个红苹果，点苹果还能听音乐哦！`;
+                  say(`真棒！一共数出 <strong>${n}</strong> 个苹果，点亮金色星星啦！`, true);
+                }
+              }, 220);
+              exploreTimers.push(finId);
+            }
+          }, (i - 1) * 210);
+          exploreTimers.push(id);
+        }
+      }
+
+      /* ==========================================================
+         5. MODE 2 · Interactive Tree-Plucking Challenge
+         ========================================================== */
+      const treeApplesLayer = document.getElementById('treeApplesLayer');
+      const targetNumEl = document.getElementById('targetNum');
+      const basketApples = document.getElementById('basketApples');
+      const basketCount = document.getElementById('basketCount');
+      const basketBox = document.getElementById('basketBox');
+      const btnClearBasket = document.getElementById('btnClearBasket');
+      const btnSubmitBasket = document.getElementById('btnSubmitBasket');
+
+      const TREE_COORDS = [
+        [146, 56], [208, 54],
+        [98, 96], [160, 96], [224, 94], [268, 114],
+        [86, 146], [142, 144], [202, 146], [254, 156]
+      ];
+
+      let challengeTarget = 5;
+      let pickedIds = [];
+      let stars = 0;
+      let streak = 0;
+
+      function syncChallengeHud() {
+        hudStat.textContent = `🏆 得分 ${stars} · 🔥 连击 ${streak}`;
+      }
+
+      function renderTreeApples() {
+        treeApplesLayer.innerHTML = '';
+        TREE_COORDS.forEach(([cx, cy], idx) => {
+          const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          g.setAttribute('class', 'tree-apple' + (pickedIds.includes(idx) ? ' is-picked' : ''));
+          g.setAttribute('transform', `translate(${cx - 21}, ${cy - 21})`);
+          g.innerHTML = `
+            <path d="M21 10 C21 5, 24 3, 27 2" stroke="#5A3012" stroke-width="2.6" stroke-linecap="round" fill="none" />
+            <path d="M22 9 C28 4, 34 6, 32 12 C28 14, 24 12, 22 9 Z" fill="#8AE842" stroke="#1F6610" stroke-width="1.4" />
+            <path d="M21 11 C13 8, 5 14, 6 25 C8 35, 15 40, 21 38 C27 40, 34 35, 36 25 C37 14, 29 8, 21 11 Z" fill="#E63322" stroke="#7A1308" stroke-width="2" />
+            <ellipse cx="14" cy="19" rx="3" ry="5" transform="rotate(-22 14 19)" fill="rgba(255,255,255,0.45)" />
+          `;
+          g.addEventListener('click', () => {
+            if (pickedIds.includes(idx)) return;
+            pickedIds.push(idx);
+            playPop(pickedIds.length - 1);
+            spawnBurst(0.45, 0.42, 10);
+            renderTreeApples();
+            renderBasket();
+          });
+          treeApplesLayer.appendChild(g);
+        });
+      }
+
+      function renderBasket() {
+        basketApples.innerHTML = '';
+        pickedIds.forEach((treeIdx) => {
+          const div = document.createElement('div');
+          div.className = 'basket-apple';
+          div.title = '点击放回树上';
+          div.innerHTML = appleSVG();
+          div.addEventListener('click', () => {
+            pickedIds = pickedIds.filter((id) => id !== treeIdx);
+            playTone(390, 0.12, 'sine', 0.1);
+            renderTreeApples();
+            renderBasket();
+          });
+          basketApples.appendChild(div);
+        });
+        basketCount.textContent = `果篮里已有：${pickedIds.length} 个（点苹果可放回树上）`;
+      }
+
+      function nextChallenge(excludeNum) {
+        const pool = [2, 3, 4, 5, 6, 7, 8, 9].filter((x) => x !== excludeNum);
+        challengeTarget = pool[Math.floor(Math.random() * pool.length)];
+        pickedIds = [];
+        targetNumEl.textContent = String(challengeTarget);
+        renderTreeApples();
+        renderBasket();
+        syncChallengeHud();
+        say(`新任务！请从魔法树上摘下 <strong>${challengeTarget}</strong> 个红苹果放进果篮吧！`);
+      }
+
+      btnClearBasket.addEventListener('click', () => {
+        pickedIds = [];
+        playTone(340, 0.12, 'sine', 0.1);
+        renderTreeApples();
+        renderBasket();
+      });
+
+      btnSubmitBasket.addEventListener('click', () => {
+        const got = pickedIds.length;
+        if (got === challengeTarget) {
+          stars += 10;
+          streak += 1;
+          syncChallengeHud();
+          playSuccessChord();
+          spawnBurst(0.55, 0.45, 42);
+          spawnBurst(0.8, 0.5, 32);
+          say(`答对啦！正好 <strong>${got}</strong> 个苹果！获得 +10 分，准备下一关！`, true);
+          setTimeout(() => nextChallenge(challengeTarget), 1450);
+        } else {
+          streak = 0;
+          syncChallengeHud();
+          playGentleNudge();
+          basketBox.classList.remove('shake-warn');
+          void basketBox.offsetWidth;
+          basketBox.classList.add('shake-warn');
+          if (got < challengeTarget) {
+            say(`现在有 <strong>${got}</strong> 个，还差 <strong>${challengeTarget - got}</strong> 个，再去树上摘一点吧！`);
+          } else {
+            say(`哎呀多摘了 <strong>${got - challengeTarget}</strong> 个！点果篮里的苹果就能放回树上哦~`);
+          }
+        }
+      });
+
+      /* ==========================================================
+         6. Mode Switch & Reset
+         ========================================================== */
+      function setMode(mode) {
+        currentMode = mode;
+        const isExplore = mode === 'explore';
+        btnModeExplore.classList.toggle('is-active', isExplore);
+        btnModeExplore.setAttribute('aria-selected', isExplore ? 'true' : 'false');
+        btnModeChallenge.classList.toggle('is-active', !isExplore);
+        btnModeChallenge.setAttribute('aria-selected', !isExplore ? 'true' : 'false');
+        viewExplore.classList.toggle('is-active', isExplore);
+        viewChallenge.classList.toggle('is-active', !isExplore);
+        playPop(isExplore ? 0 : 4);
+
+        if (isExplore) {
+          syncExploreHud();
+          say('点一点下面的数字卡，看看草地上会蹦出几个红苹果吧！');
+        } else {
+          nextChallenge(0);
+        }
+      }
+
+      btnModeExplore.addEventListener('click', () => setMode('explore'));
+      btnModeChallenge.addEventListener('click', () => setMode('challenge'));
+
+      btnReset.addEventListener('click', () => {
+        playPop(0);
+        if (currentMode === 'explore') {
+          clearExploreTimers();
+          recognized.clear();
+          appleSlots.innerHTML = '';
+          bigNumPop.classList.remove('is-show');
+          meadowHint.textContent = '👇 点击下方任意数字卡，一起数苹果！';
+          buildNumberDock();
+          syncExploreHud();
+          say('已重新开始！点击下方数字卡，一起数红苹果吧！');
+        } else {
+          stars = 0;
+          streak = 0;
+          nextChallenge(0);
+        }
+      });
+
+      /* Initialize */
+      buildNumberDock();
+      syncExploreHud();
+    })();
+  </script>
+</body>
+</html>
