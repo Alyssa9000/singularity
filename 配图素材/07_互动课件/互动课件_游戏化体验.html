@@ -507,13 +507,13 @@
       cursor: pointer;
     }
     .tree-apple-inner {
-      transform-box: fill-box;
-      transform-origin: center;
+      transform-origin: 21px 21px;
+      pointer-events: none;
       transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.25s ease;
     }
     .tree-apple:hover .tree-apple-inner { transform: scale(1.16) rotate(-5deg); }
     .tree-apple.is-picked { pointer-events: none; }
-    .tree-apple.is-picked .tree-apple-inner { opacity: 0; transform: scale(0.2) translateY(16px); }
+    .tree-apple.is-picked .tree-apple-inner { opacity: 0; transform: scale(0.2); }
 
     /* Right Basket + Submit Controls */
     .basket-zone {
@@ -1063,6 +1063,7 @@
           g.setAttribute('class', 'tree-apple' + (pickedIds.includes(idx) ? ' is-picked' : ''));
           g.setAttribute('transform', `translate(${cx - 21}, ${cy - 21})`);
           g.innerHTML = `
+            <circle cx="21" cy="21" r="22" fill="transparent" />
             <g class="tree-apple-inner">
               <path d="M21 10 C21 5, 24 3, 27 2" stroke="#5A3012" stroke-width="2.6" stroke-linecap="round" fill="none" />
               <path d="M22 9 C28 4, 34 6, 32 12 C28 14, 24 12, 22 9 Z" fill="#8AE842" stroke="#1F6610" stroke-width="1.4" />
