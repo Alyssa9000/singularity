@@ -497,13 +497,15 @@ function resetStats() {
 }
 
 function animateStats() {
+  cancelAnimationFrame(statsAnim);
   resetStats();
-  const start = performance.now();
+  let start = null;
   const dur = 1400;
   const arc = document.getElementById("donutArc");
   const bars = [...statsFx.querySelectorAll(".bar")];
   function frameAnim(now) {
-    const t = Math.min(1, (now - start) / dur);
+    if (start === null) start = now;
+    const t = Math.max(0, Math.min(1, (now - start) / dur));
     const e = 1 - Math.pow(1 - t, 3);
     document.getElementById("vSubmit").textContent = Math.round(75 * e);
     document.getElementById("vAvg").textContent = Math.round(86 * e);
