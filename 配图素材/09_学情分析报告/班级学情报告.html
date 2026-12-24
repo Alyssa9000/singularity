@@ -1,0 +1,966 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>班级周学情报告 · 翼小鸥·2026秋季高一语文精讲班 ·《故都的秋》</title>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=Noto+Serif+SC:wght@400;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
+  <style>
+    :root {
+      --bg: #f4f6f5;
+      --card: #fff;
+      --line: #e6eae8;
+      --text: #16201b;
+      --muted: #6b7a72;
+      --brand: #00b96b;
+      --brand-d: #00875a;
+      --brand-l: #ecfdf5;
+      --ok: #059669;
+      --warn: #d97706;
+      --bad: #dc2626;
+      --r: 12px;
+      --font: 'Noto Sans SC', system-ui, sans-serif;
+      --serif: 'Noto Serif SC', Georgia, serif;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: var(--font); background: var(--bg); color: var(--text); font-size: 14px; line-height: 1.7; }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 40px 24px 72px; }
+
+    @media print {
+      body { background: #fff; }
+      .wrap { padding: 0; max-width: 100%; }
+      .card, .chart, .watch-table tr { break-inside: avoid; }
+      .no-print { display: none; }
+    }
+
+    /* 页头 */
+    .report-header {
+      background: linear-gradient(135deg, #0a1d15 0%, #0d3d2b 42%, #00b96b 100%);
+      color: #fff;
+      border-radius: calc(var(--r) + 2px);
+      padding: 36px 32px 32px;
+      margin-bottom: 36px;
+      box-shadow: 0 8px 32px rgba(10,29,21,.28);
+      position: relative;
+      overflow: hidden;
+    }
+    .report-header::after {
+      content: ''; position: absolute; right: -60px; top: -60px;
+      width: 240px; height: 240px; border-radius: 50%;
+      background: rgba(255,255,255,.07); pointer-events: none;
+    }
+    .report-header::before {
+      content: ''; position: absolute; right: 70px; bottom: -90px;
+      width: 180px; height: 180px; border-radius: 50%;
+      background: rgba(255,255,255,.04); pointer-events: none;
+    }
+    .report-header-inner { position: relative; z-index: 1; }
+    .report-header .eyebrow { font-size: 11px; font-weight: 600; letter-spacing: .14em; opacity: .72; margin-bottom: 8px; }
+    .report-header h1 { font-size: 1.72rem; font-weight: 700; letter-spacing: .02em; margin-bottom: 8px; line-height: 1.35; }
+    .report-header .period { font-size: .95rem; opacity: .9; }
+    .report-header .badges { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 8px; }
+    .report-header .badge {
+      display: inline-block; padding: 4px 12px;
+      background: rgba(255,255,255,.18); border: 1px solid rgba(255,255,255,.14);
+      border-radius: 20px; font-size: .8rem;
+    }
+
+    section { margin-bottom: 42px; }
+    h2 { font-size: 17px; font-weight: 700; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+    h2::before { content: ''; width: 4px; height: 16px; background: var(--brand); border-radius: 2px; }
+    h3 { font-size: 14px; font-weight: 600; color: var(--muted); margin: 0 0 12px; }
+
+    .card {
+      background: var(--card); border: 1px solid var(--line);
+      border-radius: var(--r); padding: 22px 24px; margin-bottom: 14px;
+    }
+    .card:last-child { margin-bottom: 0; }
+
+    .kpis { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 20px; }
+    @media (max-width: 720px) { .kpis { grid-template-columns: repeat(2, 1fr); } }
+    .kpi { border: 1px solid var(--line); border-radius: 10px; padding: 14px 10px; text-align: center; background: #fafbfa; }
+    .kpi b { display: block; font-size: 21px; font-weight: 700; line-height: 1.2; letter-spacing: -.01em; }
+    .kpi .lbl { font-size: 11px; color: var(--muted); margin-top: 4px; }
+    .kpi .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    .chart-title { font-size: 12px; font-weight: 600; color: var(--muted); letter-spacing: .04em; margin-bottom: 8px; }
+    .chart { height: 280px; margin-bottom: 8px; }
+    .chart.short { height: 200px; }
+    .chart.mid { height: 240px; }
+    .chart.tall { height: 400px; }
+    .note { font-size: 12px; color: var(--muted); padding: 8px 0 0; border-top: 1px solid var(--line); margin-top: 12px; }
+
+    .cols2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 640px) { .cols2 { grid-template-columns: 1fr; } }
+
+    .suggest { margin-top: 10px; }
+    .suggest .item {
+      display: flex; gap: 10px; padding: 11px 13px;
+      border-left: 3px solid var(--brand); background: var(--brand-l);
+      border-radius: 6px; margin-bottom: 8px;
+    }
+    .suggest .item .num { font-weight: 700; color: var(--brand-d); min-width: 20px; }
+
+    .watch-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .watch-table th { background: #f7faf8; text-align: left; padding: 10px; font-weight: 600; border-bottom: 2px solid var(--line); }
+    .watch-table td { padding: 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    .watch-table tr:last-child td { border-bottom: none; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; white-space: nowrap; }
+    .tag.ok { background: #ecfdf5; color: var(--ok); }
+    .tag.warn { background: #fffbeb; color: var(--warn); }
+    .tag.bad { background: #fef2f2; color: var(--bad); }
+    .tag.info { background: #eff6ff; color: #2563eb; }
+    .tag.gray { background: #f3f4f6; color: #6b7280; }
+
+    .summary-box {
+      background: #f2fbf6; border: 1px solid #b7f0d3;
+      border-radius: 10px; padding: 16px 20px; margin-bottom: 14px;
+    }
+    .summary-box p { margin-bottom: 8px; }
+    .summary-box p:last-child { margin-bottom: 0; }
+
+    .topic-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .topic-row:last-child { border-bottom: none; }
+    .topic-row .name { min-width: 186px; font-weight: 600; font-size: 13px; }
+    .topic-row .bar-wrap { flex: 1; }
+    .topic-row .bar { display: block; width: 100%; height: 6px; background: var(--line); border-radius: 3px; overflow: hidden; }
+    .topic-row .bar .fill { display: block; height: 100%; border-radius: 3px; }
+    .topic-row .avg { font-size: 12px; color: var(--muted); min-width: 62px; text-align: right; }
+    .topic-row .count { font-size: 13px; font-weight: 700; min-width: 46px; text-align: right; }
+    @media (max-width: 640px) {
+      .topic-row { flex-wrap: wrap; }
+      .topic-row .name { min-width: 100%; }
+      .topic-row .bar-wrap { order: 3; flex-basis: 100%; }
+    }
+
+    /* 错答对比 */
+    .answer-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 4px; }
+    @media (max-width: 700px) { .answer-cmp { grid-template-columns: 1fr; } }
+    .answer-box { border-radius: 10px; padding: 14px 16px; font-size: 13px; }
+    .answer-box.bad { background: #fef6f6; border: 1px solid #fbd5d5; }
+    .answer-box.good { background: #f2fbf6; border: 1px solid #b7f0d3; }
+    .answer-box .hd { font-size: 11px; font-weight: 700; letter-spacing: .06em; margin-bottom: 8px; }
+    .answer-box.bad .hd { color: var(--bad); }
+    .answer-box.good .hd { color: var(--brand-d); }
+    .answer-box .quote { font-family: var(--serif); line-height: 1.85; }
+    .answer-box .why { margin-top: 10px; padding-top: 8px; border-top: 1px dashed rgba(0,0,0,.08); font-size: 12px; color: var(--muted); }
+
+    .q-stem {
+      background: #f7faf8; border-left: 3px solid var(--brand); border-radius: 6px;
+      padding: 12px 16px; font-family: var(--serif); font-size: 13.5px; line-height: 1.9; margin-bottom: 14px;
+    }
+    .q-stem .qtag { font-family: var(--font); font-size: 11px; font-weight: 700; color: var(--brand-d); display: block; margin-bottom: 6px; letter-spacing: .04em; }
+
+    /* 优秀片段 */
+    .excerpt {
+      background: #fcfdfa; border: 1px solid var(--line); border-radius: 10px;
+      padding: 16px 18px; margin-top: 12px;
+    }
+    .excerpt .who { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .excerpt .who b { font-size: 13px; }
+    .excerpt .txt { font-family: var(--serif); font-size: 13.5px; line-height: 2; color: #2c3a33; }
+    .excerpt .key { margin-top: 10px; font-size: 12px; color: var(--muted); border-top: 1px dashed var(--line); padding-top: 8px; }
+
+    .behave-list { list-style: none; padding: 0; }
+    .behave-list li { padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; font-size: 13.5px; }
+    .behave-list li:last-child { border-bottom: none; }
+    .behave-list .dot { font-weight: 700; line-height: 1.7; }
+
+    .data-limit { margin-top: 30px; padding: 14px 18px; background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; font-size: 12px; color: #92400e; }
+    .data-limit strong { font-weight: 700; }
+    .data-limit ul { margin: 6px 0 0 16px; padding: 0; }
+
+    .scroll-controls {
+      position: fixed; z-index: 20; right: 16px; bottom: 16px;
+      display: flex; gap: 4px; padding: 4px;
+      background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+      box-shadow: 0 2px 12px rgba(10,29,21,.1);
+    }
+    .scroll-controls[hidden] { display: none; }
+    .scroll-controls button {
+      min-height: 36px; border: 0; border-radius: 6px; padding: 0 10px;
+      background: transparent; color: var(--text); font: inherit; font-size: 12px; cursor: pointer;
+    }
+    .scroll-controls button:hover { background: var(--brand-l); }
+    .scroll-controls button:focus-visible { outline: 2px solid var(--brand-d); }
+    @media print { .scroll-controls { display: none; } }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- 页头 -->
+  <header class="report-header">
+    <div class="report-header-inner">
+      <div class="eyebrow">班级学情分析 · 语文</div>
+      <h1>班级周学情报告 · 翼小鸥·2026秋季高一语文精讲班</h1>
+      <p class="period">统计周期：2026.10.8（周四）— 2026.10.15（周四）　|　本周篇目：《故都的秋》郁达夫</p>
+      <div class="badges">
+        <span class="badge">在册 15 人</span>
+        <span class="badge">授课教师 王老师</span>
+        <span class="badge">必修上 第三单元</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 学情总览 -->
+  <section>
+    <h2>学情总览</h2>
+
+    <div class="kpis">
+      <div class="kpi">
+        <b>1</b>
+        <div class="lbl">本周课堂节数</div>
+        <div class="sub">直播授课 90 分钟</div>
+      </div>
+      <div class="kpi">
+        <b>86.7%</b>
+        <div class="lbl">课堂出勤率</div>
+        <div class="sub">13 / 15 人出席</div>
+      </div>
+      <div class="kpi">
+        <b style="color:var(--warn);">80%</b>
+        <div class="lbl">作业提交率</div>
+        <div class="sub">12 / 15 人已提交</div>
+      </div>
+      <div class="kpi">
+        <b style="color:var(--brand-d);">90.0</b>
+        <div class="lbl">测验平均分</div>
+        <div class="sub">最高 97 · 最低 80</div>
+      </div>
+    </div>
+
+    <h3>本周班级整体表现</h3>
+    <div class="summary-box">
+      <p>本周围绕《故都的秋》完成 <strong>1 次直播课</strong>（第二课时：<em>"清、静、悲凉"的秋味与以情驭景</em>）、<strong>1 项仿写作业</strong>（作业 6：写一段有情绪的秋景）、<strong>1 次随堂检测</strong>（满分 100）。</p>
+      <p>班级整体处在高位且相对均衡：课堂出勤 13/15（86.7%），作业提交 12/15（80%），检测 <strong>15 人全员提交</strong>，平均 <strong>90.0 分</strong>，中位数 91，标准差 4.8——全员 80 分以上，最高与最低相差 17 分，没有出现断层。</p>
+      <p>但高分之下有一个非常集中的结构性短板：卷面失分高度涌向<strong>「以情驭景」手法赏析题组</strong>（20 分，班级均分 15.0，得分率 <strong>75%</strong>），而其余六个题组得分率均在 88% 以上。这意味着学生<strong>读得出秋味，却说不清秋味是怎么被写出来的</strong>——审美感受力已经到位，可分析路径和术语缺位。</p>
+      <p>个体层面：<strong>傅一诺</strong>（缺勤、检测 80 分、作业 72 分）两项均垫底，需要优先干预；<strong>唐棠</strong>缺勤且作业未交，<strong>郑嘉树</strong>、<strong>白露</strong>欠交作业；<strong>苏晚</strong>课堂零发言但卷面 94 分，属"沉默的高分者"，需在课堂表达上推动。</p>
+    </div>
+
+    <h3>管理建议（概要）</h3>
+    <div class="suggest">
+      <div class="item">
+        <span class="num">①</span>
+        <span><strong>补"手法分析路径"这一课</strong>：下一课时用 15 分钟专项讲"以情驭景"的落笔方式——从"景的哪一处具体特征"倒推到"它为什么指向这种情绪"，配一张"景—情对应表"当脚手架，比再讲一遍课文更有用。</span>
+      </div>
+      <div class="item">
+        <span class="num">②</span>
+        <span><strong>把欠交与缺勤补上</strong>：唐棠（缺勤+欠交）、郑嘉树（欠交）、白露（欠交+中途掉线）——三人合计占全班 20%，且白露课堂在线仅 58 分钟，建议先确认设备与时间问题，再定补交窗口。</span>
+      </div>
+      <div class="item">
+        <span class="num">③</span>
+        <span><strong>改造课堂发言结构</strong>：41 人次发言中，前 4 名学生贡献 23 人次（56%），苏晚、白露、郑嘉树全程零互动。建议下节课采用"轮答 + 点名上台"，让沉默的学生必须开一次口。</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 数据分析 -->
+  <section>
+    <h2>数据分析</h2>
+
+    <!-- 课堂出勤 -->
+    <div class="card">
+      <h3>课堂出勤</h3>
+      <p style="margin-bottom:12px;font-size:13px;"><strong>《故都的秋》第二课时 —— "清、静、悲凉"的秋味与以情驭景</strong>　·　2026-10-14（周三）19:00–20:30　·　90 分钟</p>
+
+      <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi">
+          <b style="color:var(--warn);">86.7%</b>
+          <div class="lbl">出勤率</div>
+          <div class="sub">13 / 15 人</div>
+        </div>
+        <div class="kpi">
+          <b>79.5</b>
+          <div class="lbl">平均在线时长</div>
+          <div class="sub">出席者 · 课时 90 分钟</div>
+        </div>
+        <div class="kpi">
+          <b>50</b>
+          <div class="lbl">课堂互动人次</div>
+          <div class="sub">发言 41 · 上台 9</div>
+        </div>
+        <div class="kpi">
+          <b style="color:var(--bad);">3</b>
+          <div class="lbl">全程零互动</div>
+          <div class="sub">苏晚 · 白露 · 郑嘉树</div>
+        </div>
+      </div>
+
+      <div class="cols2">
+        <div>
+          <div class="chart-title">出勤构成</div>
+          <div class="chart short" id="att-pie"></div>
+        </div>
+        <div>
+          <div class="chart-title">在线时长分档（出席 13 人）</div>
+          <div class="chart short" id="att-bucket"></div>
+        </div>
+      </div>
+
+      <div class="chart-title" style="margin-top:14px;">各生课堂在线时长（分钟）</div>
+      <div class="chart tall" id="att-min"></div>
+
+      <div class="note">课堂数据来自直播平台在线埋点与互动记录。唐棠、傅一诺未出席，在线时长计 0；白露在第 58 分钟因网络中断掉线，后续未回连。</div>
+    </div>
+
+    <!-- 作业完成情况 -->
+    <div class="card">
+      <h3>作业完成情况</h3>
+      <p style="margin-bottom:12px;font-size:13px;"><strong>作业 6《故都的秋》仿写练笔 —— "写一段有情绪的秋景"</strong>　·　截止 2026-10-15 23:59</p>
+      <p style="margin:-4px 0 14px;font-size:12.5px;color:var(--muted);">要求：300 字左右，选取一处真实秋景，用"以情驭景"的方式写出一种明确情绪，末尾以一句话点明情绪关键词。</p>
+
+      <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi">
+          <b style="color:var(--warn);">80%</b>
+          <div class="lbl">提交率</div>
+          <div class="sub">12 / 15 人</div>
+        </div>
+        <div class="kpi">
+          <b>86.3</b>
+          <div class="lbl">平均分</div>
+          <div class="sub">已批阅 12 人</div>
+        </div>
+        <div class="kpi">
+          <b style="color:var(--brand-d);">33%</b>
+          <div class="lbl">优秀率（≥90）</div>
+          <div class="sub">4 / 12 人</div>
+        </div>
+        <div class="kpi">
+          <b style="color:var(--bad);">3</b>
+          <div class="lbl">未提交</div>
+          <div class="sub">唐棠 · 郑嘉树 · 白露</div>
+        </div>
+      </div>
+
+      <div class="cols2">
+        <div>
+          <div class="chart-title">提交与批阅构成</div>
+          <div class="chart short" id="hw-pie"></div>
+        </div>
+        <div>
+          <div class="chart-title">作业得分（已提交 12 人）</div>
+          <div class="chart short" id="hw-score"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="chart-title">学生作业明细</div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;">
+          <tr style="background:#f7faf8;">
+            <th style="padding:7px 9px;text-align:left;border-bottom:2px solid var(--line);">学生</th>
+            <th style="padding:7px 9px;text-align:center;border-bottom:2px solid var(--line);">提交状态</th>
+            <th style="padding:7px 9px;text-align:center;border-bottom:2px solid var(--line);">得分</th>
+            <th style="padding:7px 9px;text-align:left;border-bottom:2px solid var(--line);">教师批注（摘要）</th>
+          </tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">沈墨白</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><b>95</b></td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">细节有耐心，冷色调用得住，"停在旗杆底下不动"一处极好</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">林知微</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">93</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">情绪统摄全文，个别形容词仍偏直给</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">陈屿</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">91</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">听觉细节抓得好，结尾点题略仓促</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">温以宁</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">90</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">场景真实，动作描写可再放慢</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">苏晚</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">89</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">语言干净，情绪略淡</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">周予安</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">88</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">写景铺陈足，情与景的咬合可再紧</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">何嘉禾</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">86</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">结构完整，套语稍多</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">许清源</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">85</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">有观察，但情绪关键词与正文不匹配</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">江语晨</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">84</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">"落叶像蝴蝶"这类比喻略旧</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">顾南笙</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">82</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">写景到位，人称视角前后不统一</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">陆星野</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">80</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">篇幅偏短，情绪只落在最后一句</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">傅一诺</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><b style="color:var(--bad);">72</b></td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">景是套话、情是贴上去的，景与情之间没有通道</td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">唐棠 · 郑嘉树 · 白露</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><span class="tag bad">未提交</span></td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">—</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">—</td></tr>
+        </table>
+      </div>
+
+      <div class="excerpt">
+        <div class="who">
+          <b>优秀片段 · 沈墨白（95 分，班内最高）</b>
+          <span class="tag ok">可作为班级范式</span>
+        </div>
+        <div class="txt">老槐树的影子斜在操场的水泥地上，一片叶子落下来，砸在影子里，声音轻得像被谁按住了。风从教学楼后面绕过来，绕着绕着就慢了，最后停在旗杆底下不动。我坐在台阶上，把外套领子竖起来——不是因为冷，是想让脖子后面那点凉，久一点。</div>
+        <div class="key">情绪关键词：<strong>留不住的静</strong>　|　批注：全篇没有出现一个"悲"字，但"按住了""停了""不动"三个动作把情绪一层层压下去，最后一句"想让它久一点"才把舍不得说破——这正是《故都的秋》的做法。</div>
+      </div>
+
+      <div class="note">作业为教师人工批阅，评分含立意、细节、语言、情绪统摄四个维度，非标准化计分，横向比较仅供参考。未提交 3 人已计入提交率分母。</div>
+    </div>
+
+    <!-- 测验与测评 -->
+    <div class="card">
+      <h3>测验与测评</h3>
+      <p style="margin-bottom:12px;font-size:13px;"><strong>《故都的秋》随堂检测（满分 100）</strong>　·　课内 20 分钟 + 补做窗口至 2026-10-15 23:59</p>
+
+      <div class="kpis" style="margin-bottom:14px;">
+        <div class="kpi">
+          <b style="color:var(--brand-d);">100%</b>
+          <div class="lbl">提交率</div>
+          <div class="sub">15 / 15 人</div>
+        </div>
+        <div class="kpi">
+          <b style="color:var(--brand-d);">90.0</b>
+          <div class="lbl">平均分</div>
+          <div class="sub">中位数 91 · 标准差 4.8</div>
+        </div>
+        <div class="kpi">
+          <b>97</b>
+          <div class="lbl">最高分</div>
+          <div class="sub">林知微</div>
+        </div>
+        <div class="kpi">
+          <b style="color:var(--bad);">80</b>
+          <div class="lbl">最低分</div>
+          <div class="sub">傅一诺</div>
+        </div>
+      </div>
+
+      <div class="cols2">
+        <div>
+          <div class="chart-title">成绩分布（15 人）</div>
+          <div class="chart short" id="quiz-score-chart"></div>
+        </div>
+        <div>
+          <div class="chart-title">各生得分</div>
+          <div class="chart mid" id="quiz-student-chart"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:14px;">
+        <div class="chart-title">学生得分明细</div>
+        <table style="width:100%;font-size:13px;border-collapse:collapse;">
+          <tr style="background:#f7faf8;">
+            <th style="padding:7px 9px;text-align:left;border-bottom:2px solid var(--line);">学生</th>
+            <th style="padding:7px 9px;text-align:center;border-bottom:2px solid var(--line);">得分</th>
+            <th style="padding:7px 9px;text-align:left;border-bottom:2px solid var(--line);">主要失分题组</th>
+            <th style="padding:7px 9px;text-align:right;border-bottom:2px solid var(--line);">状态</th>
+          </tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">林知微</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><b>97</b></td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−2）、字音字形（−1）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">陈屿</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><b>96</b></td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−3）、五幅图景（−1）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">苏晚</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">94</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−4）、关键句（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">周予安</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">94</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−6）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">何嘉禾</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">93</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−5）、南国对比（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">沈墨白</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">92</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−6）、关键句（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">温以宁</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">92</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−6）、五幅图景（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">许清源</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">91</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−7）、关键句（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">江语晨</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">90</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">关键句（−6）、以情驭景（−4）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">顾南笙</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">89</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−9）、字音字形（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">陆星野</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">88</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−10）、南国对比（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">白露</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">87</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−8）、迁移仿写（−3）、字音字形（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">郑嘉树</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">85</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−10）、五幅图景（−3）、关键句（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag ok">已批阅</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">唐棠</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);">82</td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−12）、关键句（−4）、字音字形（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag warn">缺勤补做</span></td></tr>
+          <tr><td style="padding:7px 9px;border-bottom:1px solid var(--line);">傅一诺</td><td style="padding:7px 9px;text-align:center;border-bottom:1px solid var(--line);"><b style="color:var(--bad);">80</b></td><td style="padding:7px 9px;border-bottom:1px solid var(--line);">以情驭景（−14）、关键句（−4）、五幅图景（−2）</td><td style="padding:7px 9px;text-align:right;border-bottom:1px solid var(--line);"><span class="tag warn">缺勤补做</span></td></tr>
+        </table>
+      </div>
+
+      <div class="note">15 人全员提交，其中唐棠、傅一诺为缺勤后补做（窗口至 10-15 23:59），补做成绩已计入统计但时长未计入课堂在线时长。卷面 80 分以上 15 人，无人不及格；分差 17 分，属高位窄幅分布。</div>
+    </div>
+  </section>
+
+  <!-- 共性问题分析 -->
+  <section>
+    <h2>共性问题分析</h2>
+
+    <h3>各题组得分率（全卷 7 个题组）</h3>
+    <div class="card">
+      <div class="chart mid" id="topic-chart" style="margin-bottom:4px;"></div>
+      <div style="margin-top:6px;">
+        <div class="topic-row">
+          <span class="name">① 以情驭景手法的赏析</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:75%;background:#dc2626;"></span></span></span>
+          <span class="avg">15.0 / 20</span>
+          <span class="count" style="color:var(--bad);">75%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">② 五幅秋景图概括与命名</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:92%;background:#00b96b;"></span></span></span>
+          <span class="avg">13.8 / 15</span>
+          <span class="count" style="color:var(--ok);">92%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">③ 关键句含义理解</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:93%;background:#00b96b;"></span></span></span>
+          <span class="avg">14.0 / 15</span>
+          <span class="count" style="color:var(--ok);">93%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">④ 南国之秋对比段作用</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:93%;background:#00b96b;"></span></span></span>
+          <span class="avg">14.0 / 15</span>
+          <span class="count" style="color:var(--ok);">93%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">⑤ 语言品味（叠词・冷色调・短句）</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:95%;background:#00b96b;"></span></span></span>
+          <span class="avg">9.5 / 10</span>
+          <span class="count" style="color:var(--ok);">95%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">⑥ 字音字形与词语辨析</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:97%;background:#00b96b;"></span></span></span>
+          <span class="avg">9.7 / 10</span>
+          <span class="count" style="color:var(--ok);">97%</span>
+        </div>
+        <div class="topic-row">
+          <span class="name">⑦ 迁移仿写</span>
+          <span class="bar-wrap"><span class="bar"><span class="fill" style="width:93%;background:#00b96b;"></span></span></span>
+          <span class="avg">14.0 / 15</span>
+          <span class="count" style="color:var(--ok);">93%</span>
+        </div>
+      </div>
+      <div class="note">七个题组共 100 分，班级均分相加为 90.0。除第①题组外，其余六项得分率全部落在 92%～97% 的窄带内——<strong>班级的失分不是"没学会"，而是"卡在同一个地方"</strong>。第①题组独占 20 分权重，吞掉了全班总失分 150 分中的 <strong>75 分（50%）</strong>。</div>
+    </div>
+
+    <h3>典型错答剖析：以情驭景</h3>
+    <div class="card">
+      <div class="q-stem">
+        <span class="qtag">检测第 6 题（8 分）· 14 人未得满分</span>
+        「早晨起来，泡一碗浓茶，向院子一坐，你也能看得到很高很高的碧绿的天色，听得到青天下驯鸽的飞声。」<br />
+        请分析这句话是如何体现"以情驭景"的。
+      </div>
+
+      <div class="answer-cmp">
+        <div class="answer-box bad">
+          <div class="hd">✕ 典型答法（得 3 分 · 占答题者 11/15）</div>
+          <div class="quote">"这句话写了碧绿的天色和驯鸽的飞声，表现了作者对故都秋天的喜爱之情。"</div>
+          <div class="why"><strong>问题在哪：</strong>①只给情绪贴了一个标签（"喜爱"），而这个标签本身就跟"清、静、悲凉"对不上；②完全没有指向"景"的<strong>具体特征</strong>——"碧绿"是什么色调、"很高很高"制造了什么空间感、"飞声"为什么是"静"的证据；③景与情之间没有搭桥，等于把题目答成了"这句话写了什么"。</div>
+        </div>
+        <div class="answer-box good">
+          <div class="hd">✓ 参考答法（8 分）</div>
+          <div class="quote">色彩上取"碧绿"这一冷色调，又用"很高很高"把天空往上拉开，视觉上先造出空阔与清冷；听觉上不写人声市声，只留"驯鸽的飞声"这一点极轻的响动，以有声写静，静得更彻底；"泡一碗浓茶，向院子一坐"是慢下来的动作节奏，动作一慢，时间感就被拉长。景的<strong>高、冷、静、慢</strong>四个特征，正好对上"清"与"静"两种秋味——情绪不是外加的评语，而是被景物的具体质地一点点"做"出来的。</div>
+          <div class="why"><strong>路径是什么：</strong>先找景物特征（色彩／空间／声音／节奏）→ 再判断这些特征共同指向什么感受 → 最后落到"清、静"两个词上。三步缺一不可，学生缺的正是中间那一步。</div>
+        </div>
+      </div>
+
+      <div class="note">这道题的失分不是个别现象：全班 15 人中 11 人写了"表现了……之情"这类贴标签式答案，只有 4 人尝试指出景物特征与情绪之间的对应关系。<strong>症结在方法论，不在理解力</strong>——学生能感受到秋味，但没有"从景推到情"的表达路径。</div>
+    </div>
+
+    <h3>班级学习行为特征</h3>
+    <div class="card">
+      <ul class="behave-list">
+        <li>
+          <span class="dot" style="color:var(--bad);">●</span>
+          <div><strong>感受力强，分析路径弱</strong> — 语言品味题（叠词、冷色调、短句）得分率 95%，说明学生对文字质感是敏感的；但"以情驭景"题组只有 75%。同一个班，能"品出味"却"说不出怎么来的"，这是语文主观题最典型的断层。</div>
+        </li>
+        <li>
+          <span class="dot" style="color:var(--warn);">●</span>
+          <div><strong>课堂发言高度集中</strong> — 全课 41 人次发言，前 4 名学生（林知微 7、陈屿 6、周予安 5、何嘉禾 5）贡献 23 人次，占 56%；苏晚、白露、郑嘉树全程零互动。发言权集中，意味着课堂的真实学情反馈是失真的。</div>
+        </li>
+        <li>
+          <span class="dot" style="color:var(--warn);">●</span>
+          <div><strong>"会写不会说"的沉默高分者</strong> — 苏晚卷面 94 分（班内第 3）、作业 89 分，课堂零发言。这类学生的理解并不落后，问题在表达意愿；若不推动，进入议论文口头表达与课堂讨论环节时会明显吃亏。</div>
+        </li>
+        <li>
+          <span class="dot" style="color:var(--brand-d);">●</span>
+          <div><strong>作业与检测的表现出现背离</strong> — 沈墨白仿写 95 分（班内最高），但检测 92 分，赏析题仍失 6 分：说明仿写时能"做对"，答题时却说不出"为什么对"。反过来，傅一诺两项均垫底（72／80），属稳定落后而非偶发失误。</div>
+        </li>
+        <li>
+          <span class="dot" style="color:var(--brand-d);">●</span>
+          <div><strong>参与度的断点在"课外"而非"课内"</strong> — 课内出勤 86.7%、检测 100% 提交，但作业提交掉到 80%。课上有老师盯着，课后靠自觉，这一段落差是本周最该补的口子。</div>
+        </li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- 管理建议 -->
+  <section>
+    <h2>管理建议</h2>
+    <div class="card">
+      <div class="suggest">
+        <div class="item">
+          <span class="num">①</span>
+          <span><strong>用一张"景—情对应表"补分析路径</strong> — 下一课时开头 15 分钟，把《故都的秋》五个场景拆成表格：景物特征（色／声／形／节奏）→ 指向的感受 → 对应哪种秋味。让学生填一遍，比再讲一遍课文有效得多。这是本周投入产出比最高的一件事。</span>
+        </div>
+        <div class="item">
+          <span class="num">②</span>
+          <span><strong>把沈墨白的仿写做成班级范文墙</strong> — 95 分那段没有出现一个"悲"字，却把情绪压得很实。把这篇和多篇"落叶像蝴蝶"式套话并排放，让学生自己找差别，比老师讲评更有说服力。优秀作业 4 篇（沈墨白、林知微、陈屿、温以宁）可一并展示。</span>
+        </div>
+        <div class="item">
+          <span class="num">③</span>
+          <span><strong>改造课堂发言结构</strong> — 下节课采用"轮答 + 随机点名上台"，优先点苏晚、白露、郑嘉树。同时把"发言人次"从课堂评价里降权，改为"是否开口一次"的底线要求，避免少数学生垄断话语权、掩盖真实学情。</span>
+        </div>
+        <div class="item">
+          <span class="num">④</span>
+          <span><strong>补位欠交与缺勤</strong> — 唐棠（缺勤 + 欠交）、郑嘉树（欠交）、白露（欠交 + 中途掉线）三人优先跟进。白露在线仅 58 分钟即掉线，需先确认网络与设备，再设补交窗口（建议 10-18 前），并单独补一次《故都的秋》文本梳理。</span>
+        </div>
+        <div class="item">
+          <span class="num">⑤</span>
+          <span><strong>傅一诺安排一对一</strong> — 缺勤、检测 80 分（班内最低）、作业 72 分（班内最低），两项同时垫底且失分集中在赏析与关键句。建议从《故都的秋》文本细读重新补起，先解决"读得懂"，再谈"答得出"。</span>
+        </div>
+        <div class="item">
+          <span class="num">⑥</span>
+          <span><strong>为下一课时做准备</strong> — 本周已建立"清、静、悲凉"的整体感受，建议下周切入《荷塘月色》，用同一张"景—情对应表"再练一次，检验这套分析路径是否真的迁移过去了。这是判断本周教学是否见效的关键验证点。</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 需关注学生 -->
+  <section>
+    <h2>需关注学生</h2>
+    <div class="card">
+      <table class="watch-table">
+        <thead>
+          <tr><th style="width:92px;">学生</th><th style="width:96px;">关注类型</th><th>具体情况</th><th style="width:230px;">建议措施</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>傅一诺</strong></td>
+            <td><span class="tag bad">成绩风险</span></td>
+            <td>课堂缺勤（在线 0 分钟）；检测 80 分、作业 72 分，<strong>两项均为班内最低</strong>；赏析题失 14 分</td>
+            <td>安排一对一，从文本细读补起，先解决"读得懂"</td>
+          </tr>
+          <tr>
+            <td><strong>唐棠</strong></td>
+            <td><span class="tag bad">参与风险</span></td>
+            <td>课堂缺勤；作业未提交；检测 82 分为缺勤后补做，赏析题失 12 分</td>
+            <td>先沟通缺勤原因，作业限期补交，补一次文本梳理</td>
+          </tr>
+          <tr>
+            <td><strong>白露</strong></td>
+            <td><span class="tag warn">参与风险</span></td>
+            <td>作业未提交；在线仅 58 分钟（中途掉线且未回连）；课堂零互动；检测 87 分</td>
+            <td>确认网络与设备，设补交窗口，作业补交</td>
+          </tr>
+          <tr>
+            <td><strong>郑嘉树</strong></td>
+            <td><span class="tag warn">参与风险</span></td>
+            <td>作业未提交；在线 64 分钟（低于班均 79.5）；课堂零互动；检测 85 分</td>
+            <td>跟进作业，确认课堂实际听懂程度</td>
+          </tr>
+          <tr>
+            <td><strong>苏晚</strong></td>
+            <td><span class="tag info">课堂参与</span></td>
+            <td>课堂零发言、零上台；但检测 94 分（班内第 3）、作业 89 分——理解不落后，表达意愿低</td>
+            <td>轮答与点名优先覆盖，推动课堂开口，避免"会写不会说"</td>
+          </tr>
+          <tr>
+            <td><strong>沈墨白</strong></td>
+            <td><span class="tag ok">亮点 / 可拔高</span></td>
+            <td>作业 95 分（班内最高）、在线满 90 分钟、检测 92 分；赏析题仍失 6 分，属"手会心未到"</td>
+            <td>作为班级范式展示；单独点拨赏析路径，可冲 95+</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- 数据限制 -->
+  <div class="data-limit">
+    <strong>⚠ 数据说明</strong>
+    <ul>
+      <li>统计范围为 2026-10-08 至 2026-10-15 期间的学习活动，共 1 次直播课、1 项作业、1 次随堂检测。</li>
+      <li>课堂出勤与在线时长来自直播平台埋点；"互动人次"含发言（41）与上台答题（9），弹幕不计入互动指标。</li>
+      <li>唐棠、傅一诺未出席直播课，检测成绩为缺勤后补做（补做窗口至 10-15 23:59），已计入班级统计，但其课堂在线时长记 0。</li>
+      <li>各题组得分率为该题组班级均分 ÷ 该题组满分，七个题组分值相加为卷面 100 分。</li>
+      <li>作业为教师人工批阅，含立意、细节、语言、情绪统摄四个维度，非标准化计分，仅供纵向跟踪，横向比较需谨慎。</li>
+      <li>本报告为演示样例，学生姓名均为化名，数据用于产品形态展示。</li>
+    </ul>
+  </div>
+
+</div>
+
+<div class="scroll-controls no-print" id="scroll-controls" role="group" aria-label="报告自动滚动" hidden>
+  <button type="button" id="scroll-toggle">暂停滚动</button>
+  <button type="button" id="scroll-restart">从头播放</button>
+</div>
+
+<script>
+  var GREEN = '#00b96b', GREEN_D = '#059669', GREEN_L = '#a7f3d0';
+  var WARN = '#d97706', BAD = '#dc2626', GRAY = '#9ca3af', LINE = '#e6eae8';
+  var AXIS_LABEL = { fontSize: 11, color: '#6b7a72' };
+
+  function init(id, option) {
+    var c = document.getElementById(id);
+    if (!c) return;
+    var chart = echarts.init(c);
+    chart.setOption(option);
+    window.addEventListener('resize', function () { chart.resize(); });
+  }
+
+  // 1. 出勤构成
+  init('att-pie', {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    series: [{
+      type: 'pie', radius: ['50%', '72%'], center: ['50%', '52%'],
+      label: { show: true, formatter: '{b}\n{c}人', fontSize: 11, color: '#16201b' },
+      labelLine: { length: 8, length2: 8 },
+      data: [
+        { value: 13, name: '在线出席', itemStyle: { color: GREEN } },
+        { value: 2, name: '缺勤', itemStyle: { color: BAD } }
+      ]
+    }]
+  });
+
+  // 2. 在线时长分档
+  init('att-bucket', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 40, right: 16, top: 24, bottom: 34 },
+    xAxis: { type: 'category', data: ['≥80分钟', '60–79分钟', '<60分钟', '缺勤'], axisLabel: { fontSize: 10, color: '#6b7a72' } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: AXIS_LABEL },
+    series: [{
+      type: 'bar', barWidth: '46%',
+      data: [
+        { value: 8, itemStyle: { color: GREEN } },
+        { value: 4, itemStyle: { color: '#f59e0b' } },
+        { value: 1, itemStyle: { color: WARN } },
+        { value: 2, itemStyle: { color: BAD } }
+      ],
+      label: { show: true, position: 'top', formatter: '{c}人', fontSize: 11, color: '#16201b' }
+    }]
+  });
+
+  // 3. 各生在线时长（横向）
+  (function () {
+    var rows = [
+      ['苏晚', 90], ['沈墨白', 90], ['林知微', 88], ['陈屿', 86], ['周予安', 85],
+      ['许清源', 84], ['何嘉禾', 82], ['江语晨', 80], ['温以宁', 78], ['顾南笙', 76],
+      ['陆星野', 72], ['郑嘉树', 64], ['白露', 58], ['唐棠', 0], ['傅一诺', 0]
+    ];
+    function color(v) {
+      if (v === 0) return GRAY;
+      if (v >= 80) return GREEN;
+      if (v >= 65) return '#f59e0b';
+      return BAD;
+    }
+    init('att-min', {
+      tooltip: {
+        trigger: 'axis', axisPointer: { type: 'shadow' },
+        formatter: function (p) {
+          var v = p[0].value;
+          return p[0].name + '<br/>在线 ' + v + ' 分钟' + (v === 0 ? '（未出席）' : '　占课时 ' + Math.round(v / 90 * 100) + '%');
+        }
+      },
+      grid: { left: 62, right: 56, top: 12, bottom: 26 },
+      xAxis: { type: 'value', max: 90, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: { formatter: '{value}', fontSize: 10, color: '#6b7a72' } },
+      yAxis: {
+        type: 'category', inverse: true,
+        data: rows.map(function (r) { return r[0]; }),
+        axisLabel: { fontSize: 11, color: '#16201b' },
+        axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false }
+      },
+      series: [{
+        type: 'bar', barWidth: '58%',
+        data: rows.map(function (r) { return { value: r[1], itemStyle: { color: color(r[1]), borderRadius: [0, 3, 3, 0] } }; }),
+        label: { show: true, position: 'right', formatter: '{c}', fontSize: 10, color: '#6b7a72' },
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { color: '#94a3b8', type: 'dashed', width: 1 },
+          label: { formatter: '班均 79.5', fontSize: 9, color: '#94a3b8', position: 'end' },
+          data: [{ xAxis: 79.5 }]
+        }
+      }]
+    });
+  })();
+
+  // 4. 作业提交构成
+  init('hw-pie', {
+    tooltip: { trigger: 'item', formatter: '{b}: {c}人 ({d}%)' },
+    series: [{
+      type: 'pie', radius: ['50%', '72%'], center: ['50%', '52%'],
+      label: { show: true, formatter: '{b}\n{c}人', fontSize: 11, color: '#16201b' },
+      labelLine: { length: 8, length2: 8 },
+      data: [
+        { value: 12, name: '已批阅', itemStyle: { color: GREEN } },
+        { value: 3, name: '未提交', itemStyle: { color: BAD } }
+      ]
+    }]
+  });
+
+  // 5. 作业得分
+  (function () {
+    var rows = [
+      ['沈墨白', 95], ['林知微', 93], ['陈屿', 91], ['温以宁', 90], ['苏晚', 89], ['周予安', 88],
+      ['何嘉禾', 86], ['许清源', 85], ['江语晨', 84], ['顾南笙', 82], ['陆星野', 80], ['傅一诺', 72]
+    ];
+    function color(v) { return v >= 90 ? GREEN : (v >= 80 ? '#f59e0b' : BAD); }
+    init('hw-score', {
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: function (p) { return p[0].name + '<br/>作业得分 ' + p[0].value + ' 分'; } },
+      grid: { left: 34, right: 16, top: 20, bottom: 48 },
+      xAxis: {
+        type: 'category', data: rows.map(function (r) { return r[0]; }),
+        axisLabel: { fontSize: 9, rotate: 42, color: '#6b7a72' }, axisTick: { show: false }
+      },
+      yAxis: { type: 'value', min: 60, max: 100, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: AXIS_LABEL },
+      series: [{
+        type: 'bar', barWidth: '52%',
+        data: rows.map(function (r) { return { value: r[1], itemStyle: { color: color(r[1]), borderRadius: [3, 3, 0, 0] } }; }),
+        label: { show: true, position: 'top', formatter: '{c}', fontSize: 9.5, color: '#6b7a72' }
+      }]
+    });
+  })();
+
+  // 6. 测验成绩分布
+  init('quiz-score-chart', {
+    tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' } },
+    grid: { left: 36, right: 16, top: 24, bottom: 32 },
+    xAxis: { type: 'category', data: ['95–100', '90–94', '85–89', '80–84'], axisLabel: { fontSize: 10.5, color: '#6b7a72' }, axisTick: { show: false } },
+    yAxis: { type: 'value', minInterval: 1, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: AXIS_LABEL },
+    series: [{
+      type: 'bar', barWidth: '44%',
+      data: [
+        { value: 2, itemStyle: { color: GREEN_D } },
+        { value: 7, itemStyle: { color: GREEN } },
+        { value: 4, itemStyle: { color: '#f59e0b' } },
+        { value: 2, itemStyle: { color: WARN } }
+      ],
+      label: { show: true, position: 'top', formatter: '{c}人', fontSize: 11, color: '#16201b' }
+    }]
+  });
+
+  // 7. 各生测验得分
+  (function () {
+    var rows = [
+      ['林知微', 97], ['陈屿', 96], ['苏晚', 94], ['周予安', 94], ['何嘉禾', 93], ['沈墨白', 92],
+      ['温以宁', 92], ['许清源', 91], ['江语晨', 90], ['顾南笙', 89], ['陆星野', 88], ['白露', 87],
+      ['郑嘉树', 85], ['唐棠', 82], ['傅一诺', 80]
+    ];
+    function color(v) { return v >= 93 ? GREEN_D : (v >= 88 ? GREEN : (v >= 85 ? '#f59e0b' : BAD)); }
+    init('quiz-student-chart', {
+      tooltip: { trigger: 'axis', axisPointer: { type: 'shadow' }, formatter: function (p) { return p[0].name + '<br/>得分 ' + p[0].value + ' 分'; } },
+      grid: { left: 34, right: 16, top: 26, bottom: 62 },
+      xAxis: {
+        type: 'category', data: rows.map(function (r) { return r[0]; }),
+        axisLabel: { fontSize: 9, rotate: 52, color: '#6b7a72' }, axisTick: { show: false }
+      },
+      yAxis: { type: 'value', min: 60, max: 100, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: AXIS_LABEL },
+      series: [{
+        type: 'bar', barWidth: '54%',
+        data: rows.map(function (r) { return { value: r[1], itemStyle: { color: color(r[1]), borderRadius: [3, 3, 0, 0] } }; }),
+        label: { show: true, position: 'top', formatter: '{c}', fontSize: 9, color: '#6b7a72' },
+        markLine: {
+          silent: true, symbol: 'none',
+          lineStyle: { color: '#dc2626', type: 'dashed', width: 1 },
+          label: { formatter: '均分 90.0', fontSize: 9, color: '#dc2626', position: 'insideEndTop' },
+          data: [{ yAxis: 90 }]
+        }
+      }]
+    });
+  })();
+
+  // 8. 各题组得分率
+  (function () {
+    var rows = [
+      ['以情驭景手法的赏析', 75],
+      ['五幅秋景图概括与命名', 92],
+      ['关键句含义理解', 93],
+      ['南国之秋对比段作用', 93],
+      ['迁移仿写', 93],
+      ['语言品味', 95],
+      ['字音字形与词语', 97]
+    ];
+    init('topic-chart', {
+      tooltip: {
+        trigger: 'axis', axisPointer: { type: 'shadow' },
+        formatter: function (p) { return p[0].name + '<br/>得分率 ' + p[0].value + '%'; }
+      },
+      grid: { left: 138, right: 54, top: 12, bottom: 26 },
+      xAxis: { type: 'value', min: 60, max: 100, splitLine: { lineStyle: { type: 'dashed', color: LINE } }, axisLabel: { formatter: '{value}%', fontSize: 10, color: '#6b7a72' } },
+      yAxis: {
+        type: 'category', inverse: true,
+        data: rows.map(function (r) { return r[0]; }),
+        axisLabel: { fontSize: 11, color: '#16201b' },
+        axisLine: { lineStyle: { color: LINE } }, axisTick: { show: false }
+      },
+      series: [{
+        type: 'bar', barWidth: '56%',
+        data: rows.map(function (r) {
+          var c = r[1] >= 90 ? GREEN : (r[1] >= 85 ? '#f59e0b' : BAD);
+          return { value: r[1], itemStyle: { color: c, borderRadius: [0, 3, 3, 0] } };
+        }),
+        label: { show: true, position: 'right', formatter: '{c}%', fontSize: 10.5, fontWeight: 'bold', color: '#16201b' }
+      }]
+    });
+  })();
+</script>
+
+<script>
+  (() => {
+    const scroller = document.scrollingElement;
+    const controls = document.getElementById('scroll-controls');
+    const toggle = document.getElementById('scroll-toggle');
+    const restart = document.getElementById('scroll-restart');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const TOP_HOLD = 1200;
+    const END_HOLD = 1800;
+    const SCROLL_KEYS = new Set(['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Home', 'End', ' ']);
+    let frame = 0;
+    let previousTime;
+    let position = scroller.scrollTop;
+    let lastWritten = position;
+    let remaining = TOP_HOLD;
+    let atEnd = false;
+
+    function moveTo(y) {
+      scroller.scrollTop = y;
+      lastWritten = scroller.scrollTop;
+    }
+
+    function advance(now) {
+      const dt = previousTime === undefined ? 0 : Math.min(now - previousTime, 50);
+      previousTime = now;
+      const end = Math.max(0, scroller.scrollHeight - scroller.clientHeight);
+
+      if (remaining > 0) {
+        remaining = Math.max(0, remaining - dt);
+      } else if (atEnd && position >= end) {
+        position = 0;
+        moveTo(position);
+        atEnd = false;
+        remaining = TOP_HOLD;
+      } else if (end > 0) {
+        const speed = Math.min(240, scroller.clientHeight * 0.32);
+        position = Math.min(end, position + speed * dt / 1000);
+        moveTo(position);
+        atEnd = position >= end;
+        if (atEnd) remaining = END_HOLD;
+      }
+
+      frame = requestAnimationFrame(advance);
+    }
+
+    function play() {
+      if (frame) return;
+      previousTime = undefined;
+      frame = requestAnimationFrame(advance);
+      toggle.textContent = '暂停滚动';
+    }
+
+    function pause() {
+      cancelAnimationFrame(frame);
+      frame = 0;
+      toggle.textContent = '继续滚动';
+    }
+
+    function takeOver() {
+      pause();
+      position = lastWritten = scroller.scrollTop;
+      remaining = 0;
+      atEnd = false;
+    }
+
+    toggle.addEventListener('click', () => frame ? pause() : play());
+    restart.addEventListener('click', () => {
+      position = 0;
+      moveTo(position);
+      remaining = TOP_HOLD;
+      atEnd = false;
+      previousTime = undefined;
+      play();
+    });
+    for (const event of ['wheel', 'touchmove']) {
+      window.addEventListener(event, takeOver, { passive: true });
+    }
+    window.addEventListener('keydown', (event) => {
+      if (!controls.contains(event.target) && SCROLL_KEYS.has(event.key)) takeOver();
+    });
+    window.addEventListener('scroll', () => {
+      if (Math.abs(scroller.scrollTop - lastWritten) > 1) takeOver();
+    }, { passive: true });
+    reducedMotion.addEventListener('change', (event) => {
+      if (event.matches) pause();
+    });
+
+    controls.hidden = false;
+    if (reducedMotion.matches) pause();
+    else play();
+  })();
+</script>
+
+</body>
+</html>

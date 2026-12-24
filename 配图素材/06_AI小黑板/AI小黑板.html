@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="preload" as="image" href="06_AI小黑板_全班作答宫格_Figma.png">
+<title>AI小黑板演示 · 原图动效</title>
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+html, body { height: 100%; background: #0a0a0a; }
+body {
+  font-family: "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color: #f2f2f2;
+  overflow: hidden;
+}
+.stage {
+  width: 100vw;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 1fr 64px;
+  background: #0a0a0a;
+}
+.viewport {
+  position: relative;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  background: #111;
+}
+.frame {
+  position: relative;
+  overflow: hidden;
+  background: #000;
+  box-shadow: 0 0 0 1px #222;
+}
+.frame img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  transform-origin: 50% 50%;
+  transition: transform .55s cubic-bezier(.2,.7,.2,1), opacity .22s ease;
+  opacity: 0;
+}
+.frame img.show { opacity: 1; }
+.stats-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.cover {
+  position: absolute;
+  background: #292929;
+}
+.num {
+  position: absolute;
+  color: #fefefe;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  letter-spacing: -.04em;
+  line-height: 1;
+  display: flex;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+.num.center { justify-content: center; }
+.num small {
+  font-size: .42em;
+  margin: 0 0 .08em .14em;
+  font-weight: 500;
+  letter-spacing: 0;
+}
+.donut-text {
+  position: absolute;
+  color: #bbbbbb;
+  font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+  font-weight: 500;
+  display: grid;
+  place-items: center;
+  font-variant-numeric: tabular-nums;
+}
+.donut-svg {
+  position: absolute;
+  overflow: visible;
+}
+.bar {
+  position: absolute;
+  background: #14c95b;
+  transform-origin: bottom center;
+  transform: scaleY(0);
+}
+.grid-fx {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.slot {
+  position: absolute;
+  overflow: hidden;
+}
+.slot .blank {
+  position: absolute;
+  inset: 0;
+  background: #131313;
+}
+.slot .reveal {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  clip-path: inset(0 100% 100% 0);
+}
+.slot .reveal img {
+  position: absolute;
+  display: block;
+  max-width: none;
+  opacity: 1;
+  transform: none;
+  transition: none;
+}
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 0 18px;
+  background: #0d0d0d;
+  border-top: 1px solid #222;
+}
+.steps { display: flex; gap: 8px; flex-wrap: nowrap; }
+.step {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #8d8d8d;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.step.on {
+  color: #111;
+  background: #acfe65;
+}
+.caption { font-size: 13px; color: #d8d8d8; white-space: nowrap; }
+.controls { display: flex; gap: 8px; }
+.controls button {
+  background: #1a1a1a;
+  color: #eee;
+  border: 1px solid #333;
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 12px;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="viewport">
+    <div class="frame" id="frame">
+      <img id="shot" alt="">
+      <div class="grid-fx" id="gridFx" hidden></div>
+      <div class="stats-fx" id="statsFx" hidden></div>
+    </div>
+  </div>
+  <div class="hud">
+    <div class="steps" id="steps">
+      <button class="step on" data-i="0">1 老师出题</button>
+      <button class="step" data-i="1">2 单人作答与AI批阅</button>
+      <button class="step" data-i="2">3 大屏全班同答</button>
+      <button class="step" data-i="3">4 学情统计</button>
+    </div>
+    <div class="caption" id="caption">老师分发小黑板，指定批改 Agent</div>
+    <div class="controls">
+      <button id="pauseBtn">暂停</button>
+      <button id="replayBtn">重播</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const SHOTS = {
+  publish: { src: "06_AI小黑板_老师出题页_Figma.png", w: 1920, h: 1080 },
+  detail: { src: "06_AI小黑板_作答详情与分数宫格.png", w: 3480, h: 2220 },
+  grid: { src: "06_AI小黑板_全班作答宫格_Figma.png", w: 1920, h: 1080 },
+  stats: { src: "06_AI小黑板_作答概况与分数分布.png", w: 3480, h: 2220 }
+};
+
+const WANG_CARD = { x: 280, y: 210, w: 1060, h: 750 };
+const IMG_W = 3480;
+const IMG_H = 2220;
+const DONUT_C = 2 * Math.PI * 104;
+const GRID_LEAD_IN = 220;
+const GRID_TYPING_MS = 1400;
+const GRID_HOLD_MS = 1000;
+
+const SCENES = [
+  { shot: "publish", caption: "老师分发小黑板，指定批改 Agent", zoom: null, holdAfter: 1300 },
+  { shot: "detail", caption: "学生作答，AI Agent 实时反馈", zoom: WANG_CARD, holdAfter: 2100 },
+  { shot: "grid", caption: "全班全员作答，AI 同步批阅", zoom: null, holdAfter: GRID_LEAD_IN + GRID_TYPING_MS + GRID_HOLD_MS },
+  { shot: "stats", caption: "AI 实时批改，学情一目了然", zoom: null, holdAfter: 2700 }
+];
+
+const MARKS = [];
+let acc = 0;
+SCENES.forEach(s => { MARKS.push(acc); acc += s.holdAfter; });
+const DURATION = acc;
+
+const BARS = [
+  { x: 433, y: 1629, w: 118, h: 15 },
+  { x: 721, y: 1629, w: 118, h: 15 },
+  { x: 1008, y: 1602, w: 120, h: 42 },
+  { x: 1296, y: 1551, w: 120, h: 93 },
+  { x: 1584, y: 1593, w: 120, h: 51 },
+  { x: 1872, y: 1461, w: 120, h: 183 },
+  { x: 2160, y: 1356, w: 120, h: 288 },
+  { x: 2448, y: 1164, w: 120, h: 480 },
+  { x: 2736, y: 1461, w: 120, h: 183 },
+  { x: 3024, y: 1620, w: 120, h: 24 }
+];
+
+const { w: GRID_W, h: GRID_H } = SHOTS.grid;
+const CARDS = [
+  { x: 636, y: 391 }, { x: 920, y: 391 }, { x: 1204, y: 391 },
+  { x: 636, y: 554 }, { x: 920, y: 554 }, { x: 1204, y: 554 },
+  { x: 636, y: 718 }, { x: 920, y: 718 }, { x: 1204, y: 718 }
+];
+const LEFT_PANE = { x: 7, y: 41, w: 132, h: 79 };
+const RIGHT_PANE = { x: 144, y: 29, w: 126, h: 91 };
+// Measured from the PNG: [top, bottom (exclusive), first x, last x (exclusive)].
+// The mask advances in glyph-sized steps along the original line pixels.
+const ANSWER_LINES = [
+  [0,5,1,112], [6,11,1,126], [12,16,1,126], [17,22,1,84],
+  [23,27,2,126], [29,33,1,126], [34,39,1,126], [40,44,1,122],
+  [46,50,1,7], [51,55,1,125], [56,61,1,126], [62,67,1,7]
+];
+const REVIEW_LINES = [
+  [4,9,1,15], [10,13,1,19], [18,23,1,18], [26,30,1,125],
+  [32,36,1,17], [42,47,1,18], [49,54,2,102], [56,60,2,123],
+  [62,66,7,122], [68,72,6,75], [74,78,2,122], [80,85,6,121], [86,91,7,47]
+];
+const GRID_STATE = { answering: 1, reviewing: 2, complete: 3 };
+
+const frame = document.getElementById("frame");
+const shot = document.getElementById("shot");
+const statsFx = document.getElementById("statsFx");
+const gridFx = document.getElementById("gridFx");
+const steps = [...document.querySelectorAll(".step")];
+let timers = [];
+let playing = true;
+let startedAt = 0;
+let elapsed = 0;
+let current = -1;
+let statsAnim = 0;
+let gridTyping = [];
+
+function later(ms, fn) {
+  const id = setTimeout(fn, ms);
+  timers.push(id);
+}
+function clearTimers() {
+  timers.forEach(clearTimeout);
+  timers = [];
+  cancelAnimationFrame(statsAnim);
+}
+
+function pctX(v) { return (v / IMG_W) * 100 + "%"; }
+function pctY(v) { return (v / IMG_H) * 100 + "%"; }
+function gPctX(v) { return (v / GRID_W) * 100 + "%"; }
+function gPctY(v) { return (v / GRID_H) * 100 + "%"; }
+
+function addCover(x, y, w, h, round) {
+  const el = document.createElement("div");
+  el.className = "cover";
+  el.style.left = pctX(x);
+  el.style.top = pctY(y);
+  el.style.width = pctX(w);
+  el.style.height = pctY(h);
+  if (round) el.style.borderRadius = "50%";
+  statsFx.appendChild(el);
+}
+
+function buildStatsFx() {
+  statsFx.innerHTML = "";
+  addCover(455, 658, 290, 156);
+  addCover(1558, 658, 236, 156);
+  addCover(2184, 658, 220, 156);
+  addCover(2796, 658, 228, 156);
+  addCover(808, 600, 268, 268, true);
+
+  BARS.forEach(b => addCover(b.x - 2, b.y - 2, b.w + 4, b.h + 4));
+
+  const nums = [
+    { id: "vSubmit", x: 460, y: 668, w: 280, h: 136, suffix: "%", center: false },
+    { id: "vAvg", x: 1558, y: 666, w: 236, h: 138, center: true },
+    { id: "vMin", x: 2184, y: 668, w: 220, h: 136, center: true },
+    { id: "vMax", x: 2796, y: 666, w: 228, h: 138, center: true }
+  ];
+  nums.forEach(n => {
+    const el = document.createElement("div");
+    el.className = "num" + (n.center ? " center" : "");
+    el.style.left = pctX(n.x);
+    el.style.top = pctY(n.y);
+    el.style.width = pctX(n.w);
+    el.style.height = pctY(n.h);
+    el.innerHTML = `<span id="${n.id}">0</span>${n.suffix ? "<small>%</small>" : ""}`;
+    statsFx.appendChild(el);
+  });
+
+  const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+  svg.setAttribute("class", "donut-svg");
+  svg.setAttribute("viewBox", "0 0 238 238");
+  svg.style.left = pctX(823);
+  svg.style.top = pctY(616);
+  svg.style.width = pctX(238);
+  svg.style.height = pctY(238);
+  svg.innerHTML = `
+    <circle cx="119" cy="119" r="104" fill="none" stroke="#3e3e3e" stroke-width="30"/>
+    <circle id="donutArc" cx="119" cy="119" r="104" fill="none" stroke="#2ee066" stroke-width="30"
+      stroke-linecap="round" stroke-dasharray="${DONUT_C.toFixed(2)}" stroke-dashoffset="${DONUT_C.toFixed(2)}"
+      transform="rotate(-74 119 119)"/>
+  `;
+  statsFx.appendChild(svg);
+
+  const donutText = document.createElement("div");
+  donutText.className = "donut-text";
+  donutText.id = "vDonut";
+  donutText.style.left = pctX(888);
+  donutText.style.top = pctY(716);
+  donutText.style.width = pctX(108);
+  donutText.style.height = pctY(36);
+  donutText.textContent = "0/20";
+  statsFx.appendChild(donutText);
+
+  BARS.forEach((b, i) => {
+    const el = document.createElement("div");
+    el.className = "bar";
+    el.dataset.i = i;
+    el.style.left = pctX(b.x);
+    el.style.top = pctY(b.y);
+    el.style.width = pctX(b.w);
+    el.style.height = pctY(b.h);
+    const r = Math.min(14, Math.max(6, b.h / 2));
+    el.style.borderRadius = r + "px " + r + "px 0 0";
+    statsFx.appendChild(el);
+  });
+}
+
+function shuffleStates() {
+  const { answering, reviewing, complete } = GRID_STATE;
+  const states = [answering, reviewing, complete, answering, reviewing, complete, answering, reviewing, complete];
+  for (let i = states.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [states[i], states[j]] = [states[j], states[i]];
+  }
+  return states;
+}
+
+function typeMasks(pane, lines) {
+  const glyphPitch = 4.5;
+  return lines.flatMap(([top, bottom, start, end]) => {
+    const count = Math.ceil((end - start) / glyphPitch);
+    const y0 = top / pane.h * 100;
+    const y1 = bottom / pane.h * 100;
+    return Array.from({ length: count }, (_, i) => {
+      const x = (start + (end - start) * (i + 1) / count) / pane.w * 100;
+      return `polygon(0 0, 100% 0, 100% ${y0}%, ${x}% ${y0}%, ${x}% ${y1}%, 0 ${y1}%)`;
+    });
+  });
+}
+
+const answerMasks = typeMasks(LEFT_PANE, ANSWER_LINES);
+const reviewMasks = typeMasks(RIGHT_PANE, REVIEW_LINES);
+
+function makeSlot(card, pane, srcCard) {
+  const slot = document.createElement("div");
+  slot.className = "slot";
+  slot.style.left = gPctX(card.x + pane.x);
+  slot.style.top = gPctY(card.y + pane.y);
+  slot.style.width = gPctX(pane.w);
+  slot.style.height = gPctY(pane.h);
+  const blank = document.createElement("div");
+  blank.className = "blank";
+  slot.appendChild(blank);
+  const reveal = document.createElement("div");
+  reveal.className = "reveal";
+  const img = document.createElement("img");
+  img.src = SHOTS.grid.src;
+  img.alt = "";
+  img.style.width = (GRID_W / pane.w) * 100 + "%";
+  img.style.height = (GRID_H / pane.h) * 100 + "%";
+  img.style.left = (-(srcCard.x + pane.x) / pane.w) * 100 + "%";
+  img.style.top = (-(srcCard.y + pane.y) / pane.h) * 100 + "%";
+  reveal.appendChild(img);
+  slot.appendChild(reveal);
+  return { slot, reveal };
+}
+
+function buildGridFx() {
+  const fragment = document.createDocumentFragment();
+  const states = shuffleStates();
+  gridTyping = [];
+  CARDS.forEach((card, i) => {
+    const srcCard = i === 7 ? CARDS[0] : card;
+    const state = states[i];
+    for (const [side, pane, masks] of [["left", LEFT_PANE, answerMasks], ["right", RIGHT_PANE, reviewMasks]]) {
+      const { slot, reveal } = makeSlot(card, pane, srcCard);
+      Object.assign(slot.dataset, { side, card: i, state });
+      if (state === GRID_STATE.answering ? side === "left" : state === GRID_STATE.reviewing && side === "right") {
+        gridTyping.push({
+          reveal, masks, last: -1,
+          first: (side === "left" ? 9 : 13) + Math.floor(Math.random() * 17),
+          glyphs: 23 + Math.floor(Math.random() * 7)
+        });
+      } else if (side === "left" || state === GRID_STATE.complete) {
+        reveal.style.clipPath = "none";
+      }
+      fragment.appendChild(slot);
+    }
+  });
+  gridFx.replaceChildren(fragment);
+  renderGrid(0);
+}
+
+function renderGrid(sceneTime) {
+  const progress = Math.max(0, Math.min(1, (sceneTime - GRID_LEAD_IN) / GRID_TYPING_MS));
+  for (const track of gridTyping) {
+    const count = track.first + Math.floor(progress * track.glyphs);
+    if (count === track.last) continue;
+    track.reveal.style.clipPath = track.masks[count - 1];
+    track.last = count;
+  }
+}
+
+function fitFrame(meta) {
+  const view = document.querySelector(".viewport");
+  const maxW = view.clientWidth;
+  const maxH = view.clientHeight;
+  const scale = Math.min(maxW / meta.w, maxH / meta.h);
+  frame.style.width = Math.round(meta.w * scale) + "px";
+  frame.style.height = Math.round(meta.h * scale) + "px";
+  statsFx.style.fontSize = Math.round(frame.clientHeight * 0.082) + "px";
+  const donutText = document.getElementById("vDonut");
+  if (donutText) donutText.style.fontSize = Math.round(frame.clientHeight * 0.016) + "px";
+  statsFx.querySelectorAll(".bar").forEach((el, i) => {
+    const b = BARS[i];
+    const r = Math.max(2, Math.round(frame.clientWidth * (Math.min(14, Math.max(6, b.h / 2)) / IMG_W)));
+    el.style.borderRadius = r + "px " + r + "px 0 0";
+  });
+}
+
+function showShot(key, zoom) {
+  const meta = SHOTS[key];
+  fitFrame(meta);
+  shot.classList.remove("show");
+  shot.style.transition = "none";
+  shot.style.transform = "scale(1)";
+  shot.style.transformOrigin = "50% 50%";
+  const reveal = () => {
+    shot.classList.add("show");
+    if (zoom) {
+      later(120, () => {
+        const fw = frame.clientWidth;
+        const fh = frame.clientHeight;
+        const scale = Math.min(meta.w / zoom.w, meta.h / zoom.h) * 0.86;
+        const cx = ((zoom.x + zoom.w / 2) / meta.w) * fw;
+        const cy = ((zoom.y + zoom.h / 2) / meta.h) * fh;
+        const tx = fw / 2 - cx * scale;
+        const ty = fh / 2 - cy * scale;
+        shot.style.transition = "transform .55s cubic-bezier(.2,.7,.2,1), opacity .22s ease";
+        shot.style.transformOrigin = "0 0";
+        shot.style.transform = "translate(" + tx + "px," + ty + "px) scale(" + scale.toFixed(3) + ")";
+      });
+    } else {
+      shot.style.transition = "opacity .22s ease";
+    }
+  };
+  shot.onload = reveal;
+  shot.alt = meta.src;
+  if (shot.getAttribute("src") === meta.src && shot.complete) reveal();
+  else shot.src = meta.src;
+}
+
+function resetStats() {
+  const arc = document.getElementById("donutArc");
+  document.getElementById("vSubmit").textContent = "0";
+  document.getElementById("vAvg").textContent = "0";
+  document.getElementById("vMin").textContent = "0";
+  document.getElementById("vMax").textContent = "0";
+  document.getElementById("vDonut").textContent = "0/20";
+  if (arc) arc.style.strokeDashoffset = String(DONUT_C);
+  statsFx.querySelectorAll(".bar").forEach(b => { b.style.transform = "scaleY(0)"; });
+}
+
+function animateStats() {
+  resetStats();
+  const start = performance.now();
+  const dur = 1400;
+  const arc = document.getElementById("donutArc");
+  const bars = [...statsFx.querySelectorAll(".bar")];
+  function frameAnim(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const e = 1 - Math.pow(1 - t, 3);
+    document.getElementById("vSubmit").textContent = Math.round(75 * e);
+    document.getElementById("vAvg").textContent = Math.round(86 * e);
+    document.getElementById("vMin").textContent = Math.round(35 * e);
+    document.getElementById("vMax").textContent = Math.round(96 * e);
+    document.getElementById("vDonut").textContent = Math.round(15 * e) + "/20";
+    if (arc) arc.style.strokeDashoffset = String(DONUT_C * (1 - 0.75 * e));
+    bars.forEach(b => { b.style.transform = "scaleY(" + e + ")"; });
+    if (t < 1) statsAnim = requestAnimationFrame(frameAnim);
+  }
+  statsAnim = requestAnimationFrame(frameAnim);
+}
+
+function setScene(i) {
+  current = i;
+  const scene = SCENES[i];
+  steps.forEach((s, idx) => s.classList.toggle("on", idx === i));
+  document.getElementById("caption").textContent = scene.caption;
+  statsFx.hidden = scene.shot !== "stats";
+  gridFx.hidden = true;
+  if (scene.shot === "stats") resetStats();
+  showShot(scene.shot, scene.zoom);
+  if (scene.shot === "grid") {
+    buildGridFx();
+    gridFx.hidden = false;
+  }
+  if (scene.shot === "stats") later(220, animateStats);
+}
+
+function playFrom(offset, resuming = false) {
+  clearTimers();
+  elapsed = offset;
+  startedAt = performance.now() - offset;
+  let startScene = 0;
+  for (let i = MARKS.length - 1; i >= 0; i--) {
+    if (offset >= MARKS[i]) { startScene = i; break; }
+  }
+  if (!(resuming && current === startScene && SCENES[current].shot === "grid")) setScene(startScene);
+  for (let i = startScene + 1; i < MARKS.length; i++) {
+    later(MARKS[i] - offset, () => setScene(i));
+  }
+  later(DURATION - offset, () => { if (playing) playFrom(0); });
+}
+
+function tickBar() {
+  if (playing) {
+    const t = Math.min(DURATION, performance.now() - startedAt);
+    if (SCENES[current]?.shot === "grid") renderGrid(t - MARKS[current]);
+  }
+  requestAnimationFrame(tickBar);
+}
+
+document.getElementById("pauseBtn").onclick = () => {
+  playing = !playing;
+  document.getElementById("pauseBtn").textContent = playing ? "暂停" : "继续";
+  if (playing) playFrom(elapsed, true);
+  else {
+    elapsed = Math.min(DURATION - 1, performance.now() - startedAt);
+    clearTimers();
+  }
+};
+document.getElementById("replayBtn").onclick = () => {
+  playing = true;
+  document.getElementById("pauseBtn").textContent = "暂停";
+  playFrom(0);
+};
+steps.forEach(step => {
+  step.onclick = () => {
+    playing = true;
+    document.getElementById("pauseBtn").textContent = "暂停";
+    playFrom(MARKS[Number(step.dataset.i)]);
+  };
+});
+window.addEventListener("resize", () => {
+  if (current >= 0) fitFrame(SHOTS[SCENES[current].shot]);
+});
+
+buildStatsFx();
+playFrom(0);
+tickBar();
+</script>
+</body>
+</html>

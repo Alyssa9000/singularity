@@ -1,0 +1,13 @@
+# Ignore large source decks and unoptimized raw images not used by web deliverable
+*.pptx
+.DS_Store
+SKILL.md
+奇点课堂V4_文案.md
+奇点课堂配色方案.md
+配图素材/素材清单.md
+配图素材/11_平板/6views.png
+配图素材/14_火光课堂/图片4.png
+配图素材/02_未来教室双引擎/教室的理由静音.mp4
+配图素材/00_品牌字标/Classin字标_墨色.svg
+配图素材/00_品牌字标/Classin字标_森林绿.svg
+配图素材/00_品牌字标/Classin字标_青春色.svg
